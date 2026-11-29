@@ -164,8 +164,6 @@ def test_identical_call_tokens_do_not_establish_an_origin(make_repo):
     pytest.param("make(\n    mode=1,\n    size=2,\n    " + ARG + "\n)\n",
                  "make(\n    size=2,\n    mode=1,\n    " + ARG + ",\n)\n", 4, id="reordered"),
     pytest.param(call(ARG), "make(\n    " + ARG + ",\n    mode=1,\n)\n", 2, id="appended"),
-    pytest.param(call(ARG).replace("\n)", "\n\n)"), call(ARG + ",").replace("\n)", "\n\n)"),
-                 2, id="closing-parenthesis-on-a-later-line"),
     pytest.param("make(\n    session=(\n        first + second\n    )\n)\n",
                  "make(\n    session=(\n        first + second\n    ),\n)\n", 4, id="multiline-value"),
     pytest.param(call(ARG) + "def invalid(\n", call(ARG + ",") + "def invalid(\n", 2, id="invalid-context"),
@@ -178,9 +176,6 @@ def test_identical_call_tokens_do_not_establish_an_origin(make_repo):
     # The only comma-free candidate with the same spacing is from the other call.
     pytest.param(call("session = self.session") + call(ARG, "other"),
                  call(ARG + ",") + call("session = self.session,", "other"), 2, id="distinct-calls"),
-    pytest.param("make(\n    choice=choose(a=1, *args),\n    " + ARG + "\n)\n",
-                 "make(\n    choice=choose(*args, a=1),\n    " + ARG + ",\n)\n", 3,
-                 id="argument-order-inside-value"),
     pytest.param("before = " + call(), "after = " + call(ARG + ","), 2, id="changed-statement"),
 ])
 def test_rejects_unverified_comma_origins(make_repo, before, after, line):
@@ -262,17 +257,19 @@ def test_comma_cache_reuses_context_and_checks_the_actual_added_row(make_repo, m
     origins.prefetch([sha, sha])
     commands = []
 
-    def record_git(repo, *args):
-        commands.append(args)
-        return run_git(repo, *args)
+    read_blob = trace_module.read_blob
 
-    monkeypatch.setattr(trace_module, "run_git", record_git)
+    def record_blob(repo, revision, path):
+        commands.append((revision, path))
+        return read_blob(repo, revision, path)
+
+    monkeypatch.setattr(trace_module, "read_blob", record_blob)
     for _ in range(20):
         assert origins.find(sha, "ctx.py", ARG + ",") is None
         assert origins.find_comma(sha, "ctx.py", 2, ARG + ",") == (2, "    " + ARG)
         assert origins.find_comma(sha, "ctx.py", 3, ARG + ",") is None
         assert origins.find_comma(sha, "ctx.py", 2, "session = self.session,") is None
-    assert [args[0] for args in commands] == ["diff", "show", "show"]
+    assert commands == [(sha + "^", "ctx.py"), (sha, "ctx.py")]
 
 
 def test_comma_cache_evicts_the_least_recently_used_file_at_eight_entries(make_repo, monkeypatch):
@@ -306,15 +303,33 @@ def test_missing_comma_context_keeps_attribution_and_is_cached(make_repo, monkey
     origins = RefactorOrigins(str(repo))
     missing = []
 
-    def without_blob(repo, *args):
-        if args == ("show", f"{sha}^:ctx.py"):
-            missing.append(args)
-            raise trace_module.subprocess.CalledProcessError(128, args)
-        return run_git(repo, *args)
+    read_blob = trace_module.read_blob
 
-    monkeypatch.setattr(trace_module, "run_git", without_blob)
+    def without_blob(repo, revision, path):
+        if (revision, path) == (sha + "^", "ctx.py"):
+            missing.append(revision)
+            raise trace_module.subprocess.CalledProcessError(128, ["git", "show"])
+        return read_blob(repo, revision, path)
+
+    monkeypatch.setattr(trace_module, "read_blob", without_blob)
     for _ in range(3):
         assert trace_lines(store, "HEAD", "ctx.py", {2: ARG + ","}, origins=origins) == {
             2: Trail(sha, "ctx.py", 2),
         }
     assert len(missing) == 1
+
+
+@pytest.mark.parametrize(("before", "after", "line"), [
+    pytest.param("make(\n    choice=choose(a=1, *args),\n    " + ARG + "\n)\n",
+                 "make(\n    choice=choose(*args, a=1),\n    " + ARG + ",\n)\n", 3,
+                 id="argument-order-inside-value"),
+    pytest.param(call(ARG).replace("\n)", "\n\n)"), call(ARG + ",").replace("\n)", "\n\n)"),
+                 2, id="closing-parenthesis-on-a-later-line"),
+])
+def test_traces_equivalent_call_layouts(make_repo, before, after, line):
+    repo = make_repo([(FIX, {"ctx.py": before}), ("Reformat with black", {"ctx.py": after})])
+    store = indexed(repo)
+    fix, black = [run_git(str(repo), "rev-parse", rev).strip() for rev in ("HEAD^", "HEAD")]
+    assert trace_lines(store, "HEAD", "ctx.py", {line: after.splitlines()[line - 1]}) == {
+        line: Trail(fix, "ctx.py", line, [black]),
+    }
