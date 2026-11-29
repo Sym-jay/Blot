@@ -187,6 +187,23 @@ Two narrower leads came out of this, both unmeasured: let the refactor hop match
 (Black's trailing commas, as in `025589ee`), and follow renamed attributes (`self.session` →
 `self._session`).
 
+### Kept: following Black's trailing commas (#58, by @Sandro850, 2026-11-29)
+
+The first lead, done narrowly. When the refactor hop finds no exact match, it now checks whether the
+line differs only by a trailing comma on the last keyword argument of a Python call, and verifies
+that the two versions of the file have equal ASTs and that the call is the same call. In Flask, the
+`session=self.session` line from fix #2935 can now be followed through Black's `025589ee`.
+
+| | Before | After |
+|---|---|---|
+| Precision, all five | 69/125 (55.2%) | **70/126 (55.6%)**: one new useful Flask warning, every other warning identical |
+| Recall | 12/71 | 12/71: all 137 regression pairs unchanged |
+
+Simpler versions were measured too and gave the same benchmark results, but they could blame the
+wrong fix when two identical calls change or swap places in one commit (Sandro found this; the first
+version of the PR had the same flaw). The kept version rejects calls whose origin is ambiguous. A
+related weakness in the exact-text hop (identical lines that move) predates #58 and is still open.
+
 ### Tried and dropped: a per-commit warning budget (2026-11-25)
 
 Idea: show at most N warnings per commit, ranked by strength (strong defect or CVE wording first, then
