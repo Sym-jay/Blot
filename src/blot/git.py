@@ -86,6 +86,11 @@ def run_git(repo: str, *args: str) -> str:
     return result.stdout
 
 
+def read_blob(repo: str, revision: str, path: str) -> bytes:
+    """Read a source blob without replacing undecodable bytes or translating line endings."""
+    return subprocess.check_output(["git", "-C", repo, "show", f"{revision}:{path}"], stderr=subprocess.PIPE)
+
+
 def tracked_files(repo: str, rev: str = "HEAD") -> set[str]:
     """Paths that exist at `rev` (empty for a repo with no commits yet)."""
     try:
