@@ -45,7 +45,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 
 ## Conventions
 - Work on a branch, open a PR, merge only when the owner says so. Squash-merge.
-- No `Co-Authored-By` trailer in commits or PRs (the owner's choice); PR bodies end with the Claude Code line.
+- No Claude attribution anywhere (the owner's choice): no `Co-Authored-By` trailer in commits, and no
+  "Generated with Claude Code" line in PRs, issues or comments.
 - Contributors (e.g. O1sumitkumar) should comment on the issue before starting a PR.
 - Never claim results that weren't run; label replay findings honestly (e.g. the Express
   CVE-2024-51999 advisory was later withdrawn, so its revert was deliberate).
@@ -74,8 +75,11 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   at severity 1); none came from tracing or the matcher. 46 misses are outside the model (new code,
   feature lines, build/deps). Re-run with `bench/regressions.py run` after any classify/check change.
   Judging rule: a revert is a bug only if a message/PR/changelog/ticket says what broke.
-- Precision (2026-11-21, after #45): 69/124 useful (55.6%); Django 1.43 / 10 commits (over the ≤ 1
-  target), others ≤ 0.62.
+- Precision (2026-11-29, after #58): 70/126 useful (55.6%); Django 1.43 / 10 commits (over the ≤ 1
+  target), others ≤ 0.64. Recall 12/71 on target (12/27 within model).
+- #58 (Sandro850): the refactor hop follows Black's trailing commas via a verified AST fallback
+  (`RefactorOrigins.find_comma`); simpler index-only versions misattributed identical calls. Known,
+  separate: the exact-text hop can confuse identical lines that moved (predates #58; no issue yet).
   `forgot-related-file` has 0 useful warnings in 45 labelled; candidate to become opt-in.
 - `--github` re-measured (2026-11-27, after #45): precision 55.6% → 54.5% (+9 useful, +10 noise), recall
   11 → 12 of 71 on target. Opt-in, not default. `regressions.py run --github` exists.
@@ -95,5 +99,5 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   trailing commas), renamed attributes.
 - Labels match on commit/check/path/cited commit, not line: when a rule moves a warning to another line,
   re-check its label (#40 found two that way).
-- Contributors: Sandro850 (#30, #38, #40, #45). Open issues: #2–#4, #6 (bench cases), #33 (guard reports).
+- Contributors: Sandro850 (#30, #38, #40, #45, #58). Open issues: #2–#4, #6 (bench cases), #33 (guard reports).
 - Launch: dev.to post published 2026-10-24; the CVE sentence there should mention the withdrawn advisory.
