@@ -45,7 +45,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 
 ## Conventions
 - Work on a branch, open a PR, merge only when the owner says so. Squash-merge.
-- No `Co-Authored-By` trailer in commits or PRs (the owner's choice); PR bodies end with the Claude Code line.
+- No Claude attribution anywhere (the owner's choice): no `Co-Authored-By` trailer in commits, and no
+  "Generated with Claude Code" line in PRs, issues or comments.
 - Contributors (e.g. O1sumitkumar) should comment on the issue before starting a PR.
 - Never claim results that weren't run; label replay findings honestly (e.g. the Express
   CVE-2024-51999 advisory was later withdrawn, so its revert was deliberate).
