@@ -3,7 +3,7 @@ import subprocess
 
 from blot.cli import main
 from blot.diff import line_hash, normalize_line
-from blot.index import _new_path, build_index
+from blot.index import _new_path, _removed_lines, build_index
 from blot.store import Store
 
 GUARD = "self_ref = weakref.ref(self)"
@@ -90,3 +90,33 @@ def test_rename_paths():
     assert _new_path("a.py => b.py") == ("b.py", True)
     assert _new_path("{ => sub}/x.py") == ("sub/x.py", True)
     assert _new_path("plain.py") == ("plain.py", False)
+
+
+def test_batch_removed_lines_with_embedded_record_separator(make_repo):
+    path = "q.sql"
+    guard = b"-- guard\r \x1e" + b"a" * 40 + b"\r"
+    repo = make_repo([
+        ("Add queries", {path: b"SELECT original_value FROM data;\nSELECT another_value FROM data;\n"}),
+        ("Protect query", {path: guard + b"\nSELECT protected_value FROM data;\n"}),
+        ("Replace protected query", {path: b"SELECT final_value FROM data;\n"}),
+        ("Rename final value", {path: b"SELECT new_final_value FROM data;\n"}),
+    ])
+    _, protect, replace, rename = subprocess.check_output(
+        ["git", "rev-list", "--reverse", "HEAD"], cwd=repo, text=True
+    ).split()
+
+    # Old-side coordinates are one-based physical LF rows in each deleting commit's parent.
+    removals = [
+        (protect, 1, b"SELECT original_value FROM data;"),
+        (protect, 2, b"SELECT another_value FROM data;"),
+        (replace, 1, guard),
+        (replace, 2, b"SELECT protected_value FROM data;"),
+        (rename, 1, b"SELECT final_value FROM data;"),
+    ]
+    expected = []
+    for commit, line, content in removals:
+        parent = subprocess.check_output(["git", "cat-file", "blob", f"{commit}^:{path}"], cwd=repo)
+        assert parent.split(b"\n")[line - 1] == content
+        expected.append((line_hash(normalize_line(content.decode("ascii"))), path, commit))
+
+    assert sorted(_removed_lines(str(repo), [protect, replace, rename])) == sorted(expected)

@@ -42,7 +42,7 @@ from blot.checks import all_checks
 from blot.checks.base import is_skipped
 from blot.config import Config, load_config
 from blot.diff import KeptLines, is_meaningful_line, normalize_line, parse_unified_diff
-from blot.git import run_git
+from blot.git import read_git_diff, run_git
 from blot.index import _read_history, build_index
 from blot.store import Store
 from blot.trace import RefactorOrigins, trace_lines
@@ -103,7 +103,7 @@ def _parents(repo: str, sha: str) -> list[str]:
 
 
 def _changes(repo: str, parent: str, sha: str):
-    return parse_unified_diff(run_git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "-M", parent, sha))
+    return parse_unified_diff(read_git_diff(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "-M", parent, sha))
 
 
 def collect(repo: str, config: Config, max_files: int = 50, cap: int = 40) -> dict:
@@ -230,12 +230,20 @@ def hunks(repo: str, parent: str, sha: str) -> dict[str, tuple[str, list[tuple[i
     """{old path: (new path, [(old start, old count, new start, new count)])} from `git diff -U0`."""
     result: dict[str, tuple[str, list[tuple[int, int, int, int]]]] = {}
     old = None
-    for line in run_git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "-M", parent, sha).splitlines():
-        if line.startswith("--- "):
+    in_hunk = False
+    diff = read_git_diff(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "-M", parent, sha)
+    for line in diff.split("\n"):
+        if line.startswith("diff --git "):
+            old = None
+            in_hunk = False
+        elif not in_hunk and line.startswith("--- "):
             old = None if line == "--- /dev/null" else line[6:]
-        elif line.startswith("+++ ") and old:
+        elif not in_hunk and line.startswith("+++ ") and old:
             result[old] = (old if line == "+++ /dev/null" else line[6:], [])
-        elif old and (m := _HUNK.match(line)):
+        elif m := _HUNK.match(line):
+            in_hunk = True
+            if old is None:
+                continue
             a, b, c, d = m.groups()
             result[old][1].append((int(a), 1 if b is None else int(b), int(c), 1 if d is None else int(d)))
     return result

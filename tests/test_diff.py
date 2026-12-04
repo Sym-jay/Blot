@@ -479,3 +479,57 @@ def test_edited_when_a_join_moves_code_into_a_comment():
     # third audit: `#(` and `//(` open no bracket; what follows them on the line is a comment
     assert not KeptLines(["    value = 1  #( self.release_lock(value)"]).keeps("    self.release_lock(value)")
     assert not KeptLines(["  let value = 1; //( releaseLock(value);"]).keeps("  releaseLock(value);")
+
+
+def test_hunk_counts_distinguish_source_text_from_file_headers():
+    diff = """--- a/first
++++ b/first
+@@ -4,3 +7,3 @@
+ context
+--- a/path
+-ordinary old
++++ b/path
++ordinary new
+@@ -15 +17,0 @@
+--- /dev/null
+\\ No newline at end of file
+--- a/second
++++ b/second
+@@ -0,0 +1 @@
++++ /dev/null
+"""
+    first, second = parse_unified_diff(diff)
+    assert (first.old_path, first.path) == ("first", "first")
+    assert first.removed == [(5, "-- a/path"), (6, "ordinary old"), (15, "-- /dev/null")]
+    assert first.added == [(8, "++ b/path"), (9, "ordinary new")]
+    assert (second.old_path, second.path) == ("second", "second")
+    assert second.removed == []
+    assert second.added == [(1, "++ /dev/null")]
+
+
+def test_no_newline_marker_between_removed_and_added_lines():
+    diff = "--- a/a\n+++ b/a\n@@ -1 +1 @@\n-old\n\\ No newline at end of file\n+++ new\n"
+    change, = parse_unified_diff(diff)
+    assert change.removed == [(1, "old")]
+    assert change.added == [(1, "++ new")]
+
+
+def test_truncated_hunk_resynchronizes_at_next_git_file():
+    diff = ("--- a/first\n+++ b/first\n@@ -1,2 +1,2 @@\n-kept\n"
+            "diff --git a/second b/second\n--- a/second\n+++ b/second\n"
+            "@@ -0,0 +8,2 @@\n+page\fbreak\n+++ last\n")
+    first, second = parse_unified_diff(diff)
+    assert first.removed == [(1, "kept")]
+    assert second.path == "second"
+    assert second.added == [(8, "page\fbreak"), (9, "++ last")]
+
+
+def test_staged_diff_preserves_physical_rows(make_repo):
+    import subprocess
+
+    repo = make_repo([("Add mixed endings", {"a": b"-- old\r context\r\nold\x1e\xff\nkeep\n"})])
+    (repo / "a").write_bytes(b"++ new\r fragment\nnew\x0brow\r\nkeep\n")
+    subprocess.run(["git", "-C", repo, "add", "a"], check=True)
+    change, = read_changes(str(repo))
+    assert change.removed == [(1, "-- old\r context\r"), (2, "old\x1e\ufffd")]
+    assert change.added == [(1, "++ new\r fragment"), (2, "new\x0brow\r")]

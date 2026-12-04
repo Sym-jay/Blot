@@ -28,7 +28,7 @@ from blot.checks import REGISTRY, all_checks
 from blot.checks.base import Finding
 from blot.config import Config
 from blot.diff import parse_unified_diff
-from blot.git import run_git
+from blot.git import read_git_diff, run_git
 from blot.index import build_index
 from blot.store import CommitRow, Store
 
@@ -125,7 +125,7 @@ def replay(repo: str, count: int, config: Config, max_files: int = 50, progress=
             parent = _parent(repo, sha)
             if parent is None:
                 continue
-            diff = run_git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "-M", parent, sha)
+            diff = read_git_diff(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "-M", parent, sha)
             changes = parse_unified_diff(diff)
             if len(changes) > max_files:
                 result.skipped_large += 1
@@ -278,7 +278,7 @@ def run_case(case: dict, workdir: str, config: Config) -> CaseResult:
     try:
         with open(file, "w", encoding="utf-8", newline="") as f:
             f.write(text.replace(old, new))
-        changes = parse_unified_diff(run_git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "--", path))
+        changes = parse_unified_diff(read_git_diff(repo, "diff", "-U0", "--no-color", "--no-ext-diff", "--", path))
         store = Store.open(repo, db)
         store.rev = at
         check = next(cls() for cls in REGISTRY if cls.id == expect["check"])

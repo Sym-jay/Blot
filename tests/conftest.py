@@ -18,7 +18,7 @@ def _git(repo: Path, *args: str) -> str:
 def make_repo(tmp_path: Path):
     """Usage: repo = make_repo([("feat: add x", {"a.py": "x = 1\n"}), ("fix: crash (fixes #1)", {...})])"""
 
-    def _make(commits: list[tuple[str, dict[str, str]]]) -> Path:
+    def _make(commits: list[tuple[str, dict[str, str | bytes]]]) -> Path:
         repo = tmp_path / "repo"
         repo.mkdir()
         _git(repo, "init", "-q", "-b", "main")
@@ -28,7 +28,10 @@ def make_repo(tmp_path: Path):
             for name, content in files.items():
                 path = repo / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(content, encoding="utf-8")
+                if isinstance(content, bytes):
+                    path.write_bytes(content)
+                else:
+                    path.write_text(content, encoding="utf-8")
             _git(repo, "add", "-A")
             _git(repo, "commit", "-q", "-m", message)
         return repo

@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from blot.classify import CommitInfo, fix_severity, is_refactor, linked_issues
 from blot.config import Config, load_config
 from blot.diff import is_trivial_line, line_hash, normalize_line, parse_unified_diff
-from blot.git import head_sha, run_git
+from blot.git import head_sha, read_git_diff, run_git
 from blot.store import CommitRow, Store
 
 _RECORD, _FIELD = "\x1e", "\x1f"
@@ -121,10 +121,10 @@ def _removed_lines(repo: str, shas: list[str]) -> list[tuple[str, str, str]]:
     batches = [shas[i : i + _SHOW_BATCH] for i in range(0, len(shas), _SHOW_BATCH)]
     show = ["show", f"--format={_RECORD}%H", "-U0", "--no-color", "--no-ext-diff", "-M"]
     with ThreadPoolExecutor(_workers()) as pool:
-        outs = list(pool.map(lambda batch: run_git(repo, *show, *batch), batches))
+        outs = list(pool.map(lambda batch: read_git_diff(repo, *show, *batch), batches))
     rows: list[tuple[str, str, str]] = []
     for out in outs:
-        for chunk in out.split(_RECORD)[1:]:
+        for chunk in re.split(rf"(?m)^{_RECORD}", out)[1:]:
             sha, _, diff_text = chunk.partition("\n")
             for change in parse_unified_diff(diff_text):
                 path = change.old_path or change.path
