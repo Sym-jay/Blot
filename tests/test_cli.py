@@ -128,3 +128,35 @@ def render():
         assert main(["--repo", str(repo), "check", "--range", rev_range, "--format", "json"]) == 0
         findings = json.loads(capsys.readouterr().out)
         assert all(f["check"] != "removed-fix" for f in findings), rev_range
+
+
+def test_deleting_sql_comment_with_fix_added_query_warns(make_repo, capsys):
+    comment = "-- note about the query\n"
+    tail = "SELECT b FROM beta_table_two;\n"
+    repo = make_repo([
+        ("Add queries", {"q.sql": comment + "SELECT a FROM alpha_table_one;\n" + tail}),
+        ("Fix crash when x is null (fixes #7)",
+         {"q.sql": comment + "SELECT guarded_value FROM t WHERE x IS NOT NULL;\n" + tail}),
+    ])
+    (repo / "q.sql").write_text(tail)
+    subprocess.run(["git", "-C", repo, "add", "q.sql"], check=True)
+    assert main(["--repo", str(repo), "check", "--format", "json"]) == 0
+    finding, = json.loads(capsys.readouterr().out)
+    assert (finding["check"], finding["path"], finding["line"], finding["severity"]) == ("removed-fix", "q.sql", 2, 2)
+    assert "Fix crash when x is null" in finding["evidence"][0]
+
+
+def test_removed_fix_after_embedded_cr(make_repo, capsys):
+    before = b"SELECT 1;\r SELECT 2;\nSELECT value FROM t;\nSELECT last FROM t;\n"
+    fixed = before.replace(b"value FROM t;", b"value FROM t WHERE value IS NOT NULL;")
+    repo = make_repo([
+        ("Add queries", {"query.sql": before}),
+        ("Fix crash on null values (fixes #7)", {"query.sql": fixed}),
+    ])
+    fix = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
+    (repo / "query.sql").write_bytes(b"SELECT 3;\nSELECT last FROM t;\n")
+    subprocess.run(["git", "-C", repo, "add", "query.sql"], check=True)
+    assert main(["--repo", str(repo), "check", "--format", "json"]) == 0
+    finding, = json.loads(capsys.readouterr().out)
+    assert (finding["check"], finding["severity"], finding["path"], finding["line"]) == ("removed-fix", 2, "query.sql", 2)
+    assert finding["evidence"][0].startswith(fix[:7] + ' "Fix crash on null values')

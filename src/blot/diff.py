@@ -8,7 +8,7 @@ import re
 from bisect import bisect_left
 from dataclasses import dataclass, field
 
-from blot.git import run_git
+from blot.git import read_git_diff, run_git
 
 _HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 _TRAILING_COMMENT = re.compile(r"\s+(?:#|//)\s.*$")
@@ -431,28 +431,40 @@ class FileChange:
 
 
 def parse_unified_diff(text: str) -> list[FileChange]:
-    """Parse `git diff -U0` output. Binary files and mode-only changes produce no lines."""
+    """Parse a unified diff into numbered removed and added rows. Binary files and mode-only changes produce no lines."""
     changes: list[FileChange] = []
     current: FileChange | None = None
     old_path: str | None = None
     old_no = new_no = 0
-    for line in text.splitlines():
-        if line.startswith("--- "):
+    old_left = new_left = 0
+    for line in text.split("\n"):
+        if line.startswith("diff --git "):
+            current = None
+            old_left = new_left = 0
+        elif current is not None and (m := _HUNK.match(line)):
+            old_no, new_no = int(m.group(1)), int(m.group(3))
+            old_left, new_left = int(m.group(2) or 1), int(m.group(4) or 1)
+        elif current is not None and (old_left or new_left):
+            # Inside a hunk even "--- " and "+++ " are source rows.
+            if old_left and line.startswith("-"):
+                current.removed.append((old_no, line[1:]))
+                old_no += 1
+                old_left -= 1
+            elif new_left and line.startswith("+"):
+                current.added.append((new_no, line[1:]))
+                new_no += 1
+                new_left -= 1
+            elif old_left and new_left and line.startswith(" "):
+                old_no += 1
+                new_no += 1
+                old_left -= 1
+                new_left -= 1
+        elif line.startswith("--- "):
             old_path = None if line == "--- /dev/null" else line[6:]  # strip "--- a/"
         elif line.startswith("+++ "):
             new_path = old_path if line == "+++ /dev/null" else line[6:]  # strip "+++ b/"
             current = FileChange(path=new_path or "", old_path=old_path, deleted=line == "+++ /dev/null")
             changes.append(current)
-        elif current is None:
-            continue
-        elif m := _HUNK.match(line):
-            old_no, new_no = int(m.group(1)), int(m.group(3))
-        elif line.startswith("-"):
-            current.removed.append((old_no, line[1:]))
-            old_no += 1
-        elif line.startswith("+"):
-            current.added.append((new_no, line[1:]))
-            new_no += 1
     return changes
 
 
@@ -460,7 +472,7 @@ def read_changes(repo: str, rev_range: str | None = None) -> list[FileChange]:
     """Staged changes by default, or the changes in a commit range like `origin/main..HEAD`."""
     args = ["diff", "-U0", "--no-color", "--no-ext-diff", "-M"]
     args.append(rev_range if rev_range else "--cached")
-    return parse_unified_diff(run_git(repo, *args))
+    return parse_unified_diff(read_git_diff(repo, *args))
 
 
 def range_base(repo: str, rev_range: str) -> str:

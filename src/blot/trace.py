@@ -20,7 +20,7 @@ from tokenize import detect_encoding
 from typing import TYPE_CHECKING
 
 from blot.diff import normalize_line, parse_unified_diff
-from blot.git import read_blob, run_git
+from blot.git import read_blob, read_git_diff, run_git
 
 if TYPE_CHECKING:
     from blot.store import Store
@@ -87,7 +87,7 @@ class RefactorOrigins:
     def _load(self, sha: str) -> dict[str, list[tuple[str, int]]]:
         origins: dict[str, list[tuple[str, int]]] = {}
         try:
-            diff = run_git(self.repo, "show", "--format=", "-U0", "--no-color", "--no-ext-diff", "-M", sha)
+            diff = read_git_diff(self.repo, "show", "--format=", "-U0", "--no-color", "--no-ext-diff", "-M", sha)
         except subprocess.CalledProcessError:
             diff = ""
         for change in parse_unified_diff(diff):
