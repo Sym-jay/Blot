@@ -1,5 +1,7 @@
 """Where tracing must stop. See bench/RESULTS.md, "Tried and dropped: tracing past unchanged lines"."""
 
+from pathlib import Path
+
 import pytest
 
 import blot.trace as trace_module
@@ -204,7 +206,7 @@ def test_requires_a_python_refactor_and_same_file(make_repo, path, subject, othe
     assert trace_lines(store, "HEAD", path, {2: ARG + ","}) == {2: Trail(head, path, 2)}
 
 
-def test_exact_origin_precedes_the_comma_fallback(make_repo, monkeypatch):
+def test_cross_file_replacement_declines_to_in_place_comma_origin(make_repo):
     repo = make_repo([
         (FIX, {"ctx.py": call(), "other.py": call(ARG + ",")}),
         ("Reformat with black", {"ctx.py": call(ARG + ","), "other.py": "make()\n"}),
@@ -212,12 +214,9 @@ def test_exact_origin_precedes_the_comma_fallback(make_repo, monkeypatch):
     store = indexed(repo)
     fix, black = [run_git(str(repo), "rev-parse", rev).strip() for rev in ("HEAD^", "HEAD")]
 
-    def fail_load(*args):
-        pytest.fail("exact lookup requested comma context")
-
-    monkeypatch.setattr(RefactorOrigins, "_load_comma_pairs", fail_load)
+    assert RefactorOrigins(str(repo)).find(black, "ctx.py", 2, ARG + ",") is None
     assert trace_lines(store, "HEAD", "ctx.py", {2: ARG + ","}) == {
-        2: Trail(fix, "other.py", 2, [black]),
+        2: Trail(fix, "ctx.py", 2, [black]),
     }
 
 
@@ -227,7 +226,7 @@ def test_comma_inside_comment_only_matches_through_existing_normalization(make_r
     repo = make_repo([(FIX, {"ctx.py": call(before)}), ("Reformat with black", {"ctx.py": call(after)})])
     sha = run_git(str(repo), "rev-parse", "HEAD").strip()
     origins = RefactorOrigins(str(repo))
-    assert origins.find(sha, "ctx.py", after) == ("ctx.py", 2)
+    assert origins.find(sha, "ctx.py", 2, after) == ("ctx.py", 2)
     assert origins.find_comma(sha, "ctx.py", 2, after) is None
 
 
@@ -237,7 +236,7 @@ def test_duplicate_heavy_bucket_does_not_load_context(make_repo, monkeypatch):
     repo = make_repo([(FIX, {"ctx.py": before}), ("Reformat with black", {"ctx.py": after})])
     sha = run_git(str(repo), "rev-parse", "HEAD").strip()
     origins = RefactorOrigins(str(repo))
-    assert origins.find(sha, "ctx.py", ARG + ",") is None
+    assert origins.find(sha, "ctx.py", 2, ARG + ",") is None
 
     def fail_load(*args):
         pytest.fail("an ambiguous predecessor requested comma context")
@@ -265,7 +264,7 @@ def test_comma_cache_reuses_context_and_checks_the_actual_added_row(make_repo, m
 
     monkeypatch.setattr(trace_module, "read_blob", record_blob)
     for _ in range(20):
-        assert origins.find(sha, "ctx.py", ARG + ",") is None
+        assert origins.find(sha, "ctx.py", 2, ARG + ",") is None
         assert origins.find_comma(sha, "ctx.py", 2, ARG + ",") == (2, "    " + ARG)
         assert origins.find_comma(sha, "ctx.py", 3, ARG + ",") is None
         assert origins.find_comma(sha, "ctx.py", 2, "session = self.session,") is None
@@ -333,3 +332,314 @@ def test_traces_equivalent_call_layouts(make_repo, before, after, line):
     assert trace_lines(store, "HEAD", "ctx.py", {line: after.splitlines()[line - 1]}) == {
         line: Trail(fix, "ctx.py", line, [black]),
     }
+
+
+# Reduced -U0 excerpts retain the competing rows and their original line numbers.
+_DJ_FIELDS = "django/db/models/fields/"
+_DJ_CSS = "django/contrib/admin/media/css/"
+_REACT = "packages/react-dom/src/client/"
+
+
+@pytest.mark.parametrize("fixture,path,line,text,expected", [
+    ("express-80e9ffbf", "lib/router/index.js", 258, "var self = this;", None),
+    ("django-005c9fc4", _DJ_FIELDS + "related_descriptors.py", 42,
+     "def get_queryset(self, **hints):", (_DJ_FIELDS + "related.py", 579)),
+    ("django-005c9fc4", _DJ_FIELDS + "related_descriptors.py", 53,
+     "queryset._add_hints(instance=instances[0])", (_DJ_FIELDS + "related.py", 590)),
+    ("django-ac0808f7", _DJ_CSS + "base.css", 518,
+     "text-align: left;", (_DJ_CSS + "global.css", 514)),
+    ("react-b8f82587", _REACT + "ReactDOMRoot.js", 56,
+     "tag: RootTag,", (_REACT + "ReactDOM.js", 214)),
+    ("react-b8f82587", _REACT + "ReactDOMRoot.js", 57,
+     "options: void | RootOptions,", (_REACT + "ReactDOM.js", 215)),
+    # Tie-stops: the adjudicated ReactDOM.js origins exist at 663 and 669.
+    ("react-b8f82587", _REACT + "ReactDOMRoot.js", 126, "options?: RootOptions,", None),
+    ("react-b8f82587", _REACT + "ReactDOMRoot.js", 132, "warnIfReactDOMContainerInDEV(container);", None),
+])
+def test_historical_exact_origins(fixture, path, line, text, expected, monkeypatch):
+    diff = Path(__file__).parent / "fixtures" / "exact_hops" / (fixture + ".diff")
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff.read_text(encoding="utf-8"))
+    assert RefactorOrigins(".").find(fixture, path, line, text) == expected
+
+
+def test_in_place_match_beats_a_better_moved_block(monkeypatch):
+    diff = """--- a/code
++++ b/code
+@@ -2,2 +0,0 @@
+-context_to_move()
+-repeated_statement()
+@@ -10 +9,2 @@
+-repeated_statement()
++context_to_move()
++repeated_statement()
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    origins = RefactorOrigins(".")
+    assert origins.find("rev", "code", 10, "repeated_statement()") == ("code", 10)
+
+
+def test_same_file_insertion_and_absent_child_need_corroboration(monkeypatch):
+    diff = """--- a/code
++++ b/code
+@@ -2,2 +0,0 @@
+-context_to_move()
+-isolated_statement()
+@@ -20,0 +20 @@
++isolated_statement()
+@@ -30,0 +30 @@
++context_to_move()
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    origins = RefactorOrigins(".")
+    assert origins.find("rev", "code", 20, "isolated_statement()") is None
+    assert origins.find("rev", "code", 31, "isolated_statement()") is None
+
+
+def test_incomplete_hunk_cannot_supply_a_cross_file_origin(monkeypatch):
+    # The first hunk declares three removed rows but the diff holds one.
+    diff = """diff --git a/a b/a
+--- a/a
++++ b/a
+@@ -2,3 +2 @@
+-old_statement()
++new_statement()
+@@ -12 +11 @@
+-later_statement()
++later_statement() # retained
+diff --git a/b b/b
+--- a/b
++++ b/b
+@@ -1,0 +2 @@
++old_statement()
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    origins = RefactorOrigins(".")
+    assert origins.find("rev", "a", 11, "later_statement()") == ("a", 12)
+    assert origins.find("rev", "b", 2, "old_statement()") is None
+
+
+def test_header_like_removed_row_keeps_its_hunk_trusted(monkeypatch):
+    # "--- comment" is a removed source row, so the hunk is complete and the file split is followed.
+    diff = """diff --git a/a b/a
+--- a/a
++++ b/a
+@@ -2,2 +2 @@
+--- comment
+-old_statement()
++new_statement()
+@@ -12 +11 @@
+-later_statement()
++later_statement() # retained
+diff --git a/b b/b
+--- a/b
++++ b/b
+@@ -1,0 +2 @@
++old_statement()
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    origins = RefactorOrigins(".")
+    assert origins.find("rev", "a", 11, "later_statement()") == ("a", 12)
+    assert origins.find("rev", "b", 2, "old_statement()") == ("a", 3)
+
+
+def test_added_header_like_row_cannot_manufacture_a_destination(monkeypatch):
+    diff = """diff --git a/code b/code
+--- a/code
++++ b/code
+@@ -1 +1 @@
+-deleted_statement()
++++ b/phantom
+@@ -10 +10 @@
+-deleted_statement()
++deleted_statement() # cosmetic
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    origins = RefactorOrigins(".")
+    assert origins.find("rev", "phantom", 10, "deleted_statement()") is None
+    assert origins.find("rev", "code", 10, "deleted_statement()") == ("code", 10)
+
+
+def test_scoring_repeated_candidates_with_a_missing_hunk_row(monkeypatch):
+    # Both removals enter the text index. The second hunk declares three
+    # removed rows but holds two, so its candidate has no trusted positional row.
+    diff = """diff --git a/source.sql b/source.sql
+--- a/source.sql
++++ b/source.sql
+@@ -3 +2,0 @@
+-SELECT guarded_value FROM t;
+@@ -12,3 +10,0 @@
+--- note about the query
+-SELECT guarded_value FROM t;
+diff --git a/dest.sql b/dest.sql
+--- a/dest.sql
++++ b/dest.sql
+@@ -20,0 +21 @@
++SELECT guarded_value FROM t;
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    origins = RefactorOrigins(".")
+    assert origins.find("rev", "dest.sql", 21, "SELECT guarded_value FROM t;") is None
+
+
+# The refactor moves one copy of a repeated example (rows 20-28 of the new file). The old file has two
+# copies: rows 1-6, removed in one hunk, and rows 18-26, whose blank rows the diff keeps as context, so
+# that copy is removed in four hunks.
+_SPLIT_COPY_DIFF = """--- a/guide
++++ b/guide
+@@ -1,6 +0,0 @@
+-{first_header}
+-first_example_line()
+-second_example_line()
+-shared_target_line()
+-fourth_example_line()
+-fifth_example_line()
+@@ -18 +0,0 @@
+-{second_header}
+@@ -20 +0,0 @@
+-first_example_line()
+@@ -22,2 +0,0 @@
+-{before_target}
+-shared_target_line()
+@@ -25,2 +0,0 @@
+-{after_target}
+-fifth_example_line()
+@@ -30,0 +20,9 @@
++inclusion_header_row()
++
++first_example_line()
++
++second_example_line()
++shared_target_line()
++
++fourth_example_line()
++fifth_example_line()
+"""
+
+
+@pytest.mark.parametrize("rows,expected", [
+    # The moved block matches the split copy (rows 18-26), header included. Read hunk by hunk, the
+    # split copy shows one neighbour and the other copy shows four, but once the kept rows are stepped
+    # over the split copy matches as well or better. The diff cannot tell the copies apart: stop.
+    ({"first_header": "simple_header_row()", "second_header": "inclusion_header_row()",
+      "before_target": "second_example_line()", "after_target": "fourth_example_line()"}, None),
+    # Identical copies: once the kept rows are stepped over, both match equally. Stop.
+    ({"first_header": "inclusion_header_row()", "second_header": "inclusion_header_row()",
+      "before_target": "second_example_line()", "after_target": "fourth_example_line()"}, None),
+    # Control: the split copy's own neighbours differ, so the contiguous copy is followed.
+    ({"first_header": "inclusion_header_row()", "second_header": "other_header_row()",
+      "before_target": "unrelated_neighbour()", "after_target": "unrelated_follower()"}, ("guide", 4)),
+])
+def test_a_copy_split_by_kept_rows_still_competes(rows, expected, monkeypatch):
+    diff = _SPLIT_COPY_DIFF.format(**rows)
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    assert RefactorOrigins(".").find("rev", "guide", 25, "shared_target_line()") == expected
+
+
+def test_a_copy_with_no_neighbour_in_its_own_hunk_still_competes(monkeypatch):
+    # The copy at rows 18-26 removes the target row alone, between two kept blank rows, so it has no
+    # neighbour hunk by hunk. Read across the kept rows, it matches the other copy's whole block.
+    diff = """--- a/guide
++++ b/guide
+@@ -1,6 +0,0 @@
+-inclusion_header_row()
+-first_example_line()
+-second_example_line()
+-shared_target_line()
+-fourth_example_line()
+-fifth_example_line()
+@@ -18 +0,0 @@
+-inclusion_header_row()
+@@ -20,2 +0,0 @@
+-first_example_line()
+-second_example_line()
+@@ -23 +0,0 @@
+-shared_target_line()
+@@ -25,2 +0,0 @@
+-fourth_example_line()
+-fifth_example_line()
+@@ -30,0 +20,9 @@
++inclusion_header_row()
++
++first_example_line()
++second_example_line()
++
++shared_target_line()
++
++fourth_example_line()
++fifth_example_line()
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    assert RefactorOrigins(".").find("rev", "guide", 25, "shared_target_line()") is None
+
+
+def test_a_hunk_by_hunk_tie_stops_even_when_kept_rows_favour_one_copy(monkeypatch):
+    # Both copies show three neighbours hunk by hunk. Read across its kept rows, the copy at rows 1-8
+    # matches more, but that reading only ever turns a selection into a stop: the tie still stops.
+    diff = """--- a/guide
++++ b/guide
+@@ -1 +0,0 @@
+-inclusion_header_row()
+@@ -3,4 +0,0 @@
+-first_example_line()
+-second_example_line()
+-shared_target_line()
+-fourth_example_line()
+@@ -8 +0,0 @@
+-fifth_example_line()
+@@ -20,6 +0,0 @@
+-other_header_row()
+-first_example_line()
+-second_example_line()
+-shared_target_line()
+-fourth_example_line()
+-different_fifth_row()
+@@ -30,0 +20,9 @@
++inclusion_header_row()
++
++first_example_line()
++
++second_example_line()
++shared_target_line()
++
++fourth_example_line()
++fifth_example_line()
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    assert RefactorOrigins(".").find("rev", "guide", 25, "shared_target_line()") is None
+
+
+def test_a_split_winner_is_compared_on_the_same_footing(monkeypatch):
+    # The origin (rows 1-9) is split by kept blank rows and shows one neighbour hunk by hunk. The
+    # duplicate at row 41 shows none and contradicts the block once kept rows are stepped over, so the
+    # origin is still followed.
+    diff = """--- a/guide
++++ b/guide
+@@ -1 +0,0 @@
+-inclusion_header_row()
+@@ -3 +0,0 @@
+-first_example_line()
+@@ -5,2 +0,0 @@
+-second_example_line()
+-shared_target_line()
+@@ -8,2 +0,0 @@
+-fourth_example_line()
+-fifth_example_line()
+@@ -40,2 +30,0 @@
+-unrelated_row_one()
+-shared_target_line()
+@@ -43,2 +30,0 @@
+-fourth_example_line()
+-different_fifth_row()
+@@ -50,0 +40,9 @@
++inclusion_header_row()
++
++first_example_line()
++
++second_example_line()
++shared_target_line()
++
++fourth_example_line()
++fifth_example_line()
+"""
+    monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
+    assert RefactorOrigins(".").find("rev", "guide", 45, "shared_target_line()") == ("guide", 6)

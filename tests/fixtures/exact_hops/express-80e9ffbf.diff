@@ -1,0 +1,12 @@
+--- a/lib/http.js
++++ b/lib/http.js
+@@ -480,2 +0,0 @@
+-    var self = this;
+-
+--- a/lib/router/index.js
++++ b/lib/router/index.js
+@@ -275,1 +257,3 @@
+-function optionsFor(path, routes) {
++Router.prototype._optionsFor = function(path){
++  var self = this;
++  return methods.filter(function(method){

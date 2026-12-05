@@ -160,3 +160,49 @@ def test_removed_fix_after_embedded_cr(make_repo, capsys):
     finding, = json.loads(capsys.readouterr().out)
     assert (finding["check"], finding["severity"], finding["path"], finding["line"]) == ("removed-fix", 2, "query.sql", 2)
     assert finding["evidence"][0].startswith(fix[:7] + ' "Fix crash on null values')
+
+
+def test_exact_hop_does_not_borrow_the_second_calls_fix(make_repo, capsys):
+    second = 'if ready:\n  make(\n      session="current",\n  )\n'
+    feature = "make(\n    session='current',\n)\n" + second
+    formatted = 'make(\n    session="current",\n)\nif ready:\n    make(\n        session="current",\n    )\n'
+    repo = make_repo([
+        ("Add calls", {"ctx.py": "make()\nif ready:\n  make()\n"}),
+        ("Fix crash when session is unset in second call (fixes #1)", {"ctx.py": "make()\n" + second}),
+        ("Use current session in first call", {"ctx.py": feature}),
+        ("Reformat with black", {"ctx.py": formatted}),
+    ])
+    (repo / "ctx.py").write_text(formatted.replace('"current"', '"other"', 1))
+    subprocess.run(["git", "-C", repo, "add", "ctx.py"], check=True)
+    args = ["--repo", str(repo)]
+    assert main([*args, "why", "ctx.py:2"]) == 0
+    why = capsys.readouterr().out
+    assert "Reformat with black  [refactor]" in why
+    assert "second call" not in why and "traced past" not in why
+    assert main([*args, "check", "--format", "json"]) == 0
+    assert json.loads(capsys.readouterr().out) == []
+
+
+def test_sql_comment_in_earlier_hunk_preserves_later_fix(make_repo, capsys):
+    before = ("-- comment one\nSELECT a FROM alpha_table_one;\nSELECT b FROM beta_table_two;\n"
+              + "x\n" * 6 + "SELECT dup_value FROM tbl_old;\nSELECT other_value FROM tbl;\nSELECT third_value FROM tbl;\n")
+    fixed = before.replace("tbl_old", "tbl")
+    formatted = (fixed.replace("comment one", "Comment one").replace("SELECT a FROM", "SELECT  a  FROM")
+                 .replace("FROM tbl;\n", "FROM tbl;  // reviewed\n", 2))
+    repo = make_repo([
+        ("Add queries", {"schema.sql": before}),
+        ("Fix crash when dup_value is null (fixes #1)", {"schema.sql": fixed}),
+        ("Reformat SQL", {"schema.sql": formatted}),
+    ])
+    args = ["--repo", str(repo)]
+    assert main([*args, "why", "schema.sql:10"]) == 0
+    why = capsys.readouterr().out
+    assert "Fix crash when dup_value is null" in why and "traced past" in why
+    (repo / "schema.sql").write_text(formatted.replace("dup_value", "changed_value"))
+    subprocess.run(["git", "-C", repo, "add", "schema.sql"], check=True)
+    assert main([*args, "check", "--format", "json"]) == 0
+    output = capsys.readouterr()
+    assert not output.err
+    finding, = json.loads(output.out)
+    assert (finding["check"], finding["line"], finding["severity"]) == ("removed-fix", 10, 2)
+    assert "Fix crash when dup_value is null" in finding["evidence"][0]
