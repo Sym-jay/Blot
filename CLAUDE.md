@@ -57,7 +57,7 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - Writing code through bash heredocs mangles `\b`, `\n`, `\s`: use the Edit tool for regexes/strings.
 - `gh api` paths: no leading slash (Git Bash rewrites it).
 
-## State (2026-11-27)
+## State (2026-12-05)
 - Released 0.7.2: checks, `why`, `map`, `--github`, agent guard (`blot guard` / `install-agent-hook`),
   MCP server (`blot mcp` / `install-mcp`, tools `explain_lines` and `load_bearing_lines`), bench/replay
   with labels, parallel indexing, pre-commit framework (`rev: v0.7.2`), GitHub Action (`@v0.7.2`).
@@ -78,8 +78,13 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - Precision (2026-11-29, after #58): 70/126 useful (55.6%); Django 1.43 / 10 commits (over the ≤ 1
   target), others ≤ 0.64. Recall 12/71 on target (12/27 within model).
 - #58 (Sandro850): the refactor hop follows Black's trailing commas via a verified AST fallback
-  (`RefactorOrigins.find_comma`); simpler index-only versions misattributed identical calls. Known,
-  separate: the exact-text hop can confuse identical lines that moved (predates #58; no issue yet).
+  (`RefactorOrigins.find_comma`); simpler index-only versions misattributed identical calls.
+- #61 (2026-12-04): `parse_unified_diff` follows `@@` hunk counts, so `-- `/`++ ` source rows aren't
+  file headers; diffs are read as bytes via `git.read_git_diff` and split on LF only. Snapshot readers
+  (`why`, `map`, `readded-bug`) still use `splitlines()`.
+- #62 (2026-12-05, closes #59): an exact refactor hop must be corroborated by the refactor's diff
+  (same hunk, or neighbouring rows moved with it); ties stop. All results unchanged (70/126, 12/71).
+  Cost: slower large traces and replays, more memory; #63 tracks it.
   `forgot-related-file` has 0 useful warnings in 45 labelled; candidate to become opt-in.
 - `--github` re-measured (2026-11-27, after #45): precision 55.6% → 54.5% (+9 useful, +10 noise), recall
   11 → 12 of 71 on target. Opt-in, not default. `regressions.py run --github` exists.
@@ -99,5 +104,6 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   trailing commas), renamed attributes.
 - Labels match on commit/check/path/cited commit, not line: when a rule moves a warning to another line,
   re-check its label (#40 found two that way).
-- Contributors: Sandro850 (#30, #38, #40, #45, #58). Open issues: #2–#4, #6 (bench cases), #33 (guard reports).
+- Contributors: Sandro850 (#30, #38, #40, #45, #58, #61, #62). Open issues: #2–#4, #6 (bench cases),
+  #33 (guard reports), #48–#51, #63 (speed after #62).
 - Launch: dev.to post published 2026-10-24; the CVE sentence there should mention the withdrawn advisory.

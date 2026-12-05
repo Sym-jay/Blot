@@ -202,7 +202,30 @@ that the two versions of the file have equal ASTs and that the call is the same 
 Simpler versions were measured too and gave the same benchmark results, but they could blame the
 wrong fix when two identical calls change or swap places in one commit (Sandro found this; the first
 version of the PR had the same flaw). The kept version rejects calls whose origin is ambiguous. A
-related weakness in the exact-text hop (identical lines that move) predates #58 and is still open.
+related weakness in the exact-text hop (identical lines that move) predates #58; #62 fixes it (below).
+
+### Kept: a stricter diff parser and corroborated refactor hops (#61, #62, by @Sandro850, 2026-12-05)
+
+Two correctness fixes that change no measured result.
+
+- **#61, diff parser.** Removed lines starting with `-- ` and added lines starting with `++ ` (SQL
+  comments, for example) were read as file headers, which shifted every later line number in the file
+  and could hide a `removed-fix` warning. The parser now follows the `@@` hunk counts, reads Git's output
+  as bytes, and splits rows only on LF.
+- **#62, exact refactor hop.** The hop used to take the first removed line with the same normalized
+  text, so it could cite a different statement's fix when identical lines moved. It now needs the
+  refactor's own diff to back the match: the line was rewritten in the same hunk, or its nearest
+  substantive neighbours moved with it. A tie stops the trail at the refactor instead of guessing.
+  Among 162 historical hops judged by hand, all 32 wrong ones are gone; 3 correct hops now stop.
+
+| | Before | After #61 and #62 |
+|---|---|---|
+| Precision, all five | 70/126 (55.6%) | 70/126: every warning identical, re-run independently |
+| Recall | 12/71 | 12/71: every verdict identical |
+| Flask `blot check` | ~123 ms | ~124 ms |
+
+The cost is in large traces: #62 measured a Django forced check 21% slower and retained memory about
+2.5x, and our replays ran noticeably slower (not yet a controlled A/B). Tracked in #63.
 
 ### Tried and dropped: a per-commit warning budget (2026-11-25)
 
