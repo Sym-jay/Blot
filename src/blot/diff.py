@@ -422,12 +422,21 @@ def line_hash(normalized: str) -> str:
 
 
 @dataclass
+class Hunk:
+    old_offset: int  # parsed list lengths at the header
+    new_offset: int
+    old_count: int   # declared lengths, used to detect incomplete hunks
+    new_count: int
+
+
+@dataclass
 class FileChange:
     path: str  # path after the change (old path for deleted files)
     old_path: str | None  # path before the change (None for new files)
     removed: list[tuple[int, str]] = field(default_factory=list)  # (old line number, text)
     added: list[tuple[int, str]] = field(default_factory=list)  # (new line number, text)
     deleted: bool = False  # the whole file is removed
+    hunks: list[Hunk] = field(default_factory=list)
 
 
 def parse_unified_diff(text: str) -> list[FileChange]:
@@ -444,6 +453,7 @@ def parse_unified_diff(text: str) -> list[FileChange]:
         elif current is not None and (m := _HUNK.match(line)):
             old_no, new_no = int(m.group(1)), int(m.group(3))
             old_left, new_left = int(m.group(2) or 1), int(m.group(4) or 1)
+            current.hunks.append(Hunk(len(current.removed), len(current.added), old_left, new_left))
         elif current is not None and (old_left or new_left):
             # Inside a hunk even "--- " and "+++ " are source rows.
             if old_left and line.startswith("-"):
