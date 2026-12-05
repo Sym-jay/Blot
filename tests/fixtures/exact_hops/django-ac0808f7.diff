@@ -1,0 +1,25 @@
+--- a/django/contrib/admin/media/css/base.css
++++ b/django/contrib/admin/media/css/base.css
+@@ -5,1 +517,3 @@
+-/* Import other styles */
++    border-bottom: 1px solid #ccc;
++    text-align: left;
++}
+--- a/django/contrib/admin/media/css/global.css
++++ b/django/contrib/admin/media/css/global.css
+@@ -213,3 +0,0 @@
+-.align-left {
+-    text-align: left;
+-}
+@@ -247,3 +0,0 @@
+-th {
+-    text-align: left;
+-    font-size: 12px;
+@@ -416,3 +0,0 @@
+-    font-size: 11px;
+-    text-align: left;
+-    font-weight: bold;
+@@ -513,3 +0,0 @@
+-    border-bottom: 1px solid #ccc;
+-    text-align: left;
+-}

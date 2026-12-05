@@ -95,7 +95,7 @@ def test_documented_identical_calls_can_exchange_positions(make_repo, layout):
     origins = RefactorOrigins(str(repo))
     # The exact lookup misses, and the only deleted comma-free row is the billing call's, at the
     # same row number and in the same structural position as the edited preview row.
-    assert origins.find(black, "ctx.py", "session=current,") is None
+    assert origins.find(black, "ctx.py", row, "session=current,") is None
     assert origins.cache[black]["session=current"] == [("ctx.py", row)]
     assert trace_lines(store, "HEAD", "ctx.py", {row: "session=current,"})[row] == Trail(black, "ctx.py", row, [])
     stage(repo, {"ctx.py": after.replace("session=current,", "session=other,")})
@@ -132,7 +132,7 @@ def test_snapshot_representation(make_repo, prefix, newline, allow):
     sha = run_git(str(repo), "rev-parse", "HEAD").strip()
     row = prefix.count(b"\n") + 2
     origins = RefactorOrigins(str(repo))
-    assert origins.find(sha, "ctx.py", "clé=current,") is None
+    assert origins.find(sha, "ctx.py", row, "clé=current,") is None
     assert origins.find_comma(sha, "ctx.py", row, "clé=current,") == (
         (row, "    clé=current") if allow else None
     )
@@ -181,7 +181,7 @@ def test_source_row_and_removed_index_must_agree(make_repo):
     sha = run_git(str(repo), "rev-parse", "HEAD").strip()
     origins = RefactorOrigins(str(repo))
     text = arg + ","
-    assert origins.find(sha, "ctx.py", text) is None
+    assert origins.find(sha, "ctx.py", 2, text) is None
     assert origins.find_comma(sha, "ctx.py", 2, text) == (2, "    " + arg)
     assert origins.find_comma(sha, "ctx.py", 2, text.replace("  ", " ")) is None
     # Model a disagreement about the parent row after the real snapshots have been verified.

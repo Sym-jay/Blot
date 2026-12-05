@@ -11,7 +11,9 @@ from __future__ import annotations
 import ast
 import re
 import subprocess
+import sys
 import warnings
+from bisect import bisect_right
 from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -19,7 +21,7 @@ from io import BytesIO
 from tokenize import detect_encoding
 from typing import TYPE_CHECKING
 
-from blot.diff import normalize_line, parse_unified_diff
+from blot.diff import is_trivial_line, normalize_line, parse_unified_diff
 from blot.git import read_blob, read_git_diff, run_git
 
 if TYPE_CHECKING:
@@ -30,6 +32,8 @@ MAX_BLAME_RANGES = 20  # more `-L` ranges than this are blamed as one span
 _COMMA_FILES = 8
 _COMMA_SOURCE_LIMIT = 512 * 1024  # characters per snapshot, to bound parsing time
 _KEYWORD_LINE = re.compile(r"[^\W\d]\w*\s*=(?!=)")
+_BLOCK_ROWS = 3  # substantive rows compared on each side of a moved line
+_BLOCK_SCAN = 8  # diff rows read on each side to find them
 
 
 def _ranges(numbers: list[int]) -> list[tuple[int, int]]:
@@ -76,37 +80,123 @@ def blame(repo: str, rev: str, path: str, lines: list[int], copies: bool = True,
     return result
 
 
+class _HunkRows:
+    """One side of a zero-context diff, indexed by path and hunk start line."""
+
+    def __init__(self):
+        self.starts: dict[str, list[int]] = {}
+        self.hunks: dict[str, list[tuple[list[str], int]]] = {}
+
+    def add(self, path: str, start: int, rows: list[str], hunk: int) -> None:
+        self.starts.setdefault(path, []).append(start)
+        self.hunks.setdefault(path, []).append((rows, hunk))
+
+    def get(self, path: str, line: int) -> tuple[str, int] | None:
+        starts = self.starts.get(path)
+        if not starts:
+            return None
+        i = bisect_right(starts, line) - 1
+        if i < 0:
+            return None
+        rows, hunk = self.hunks[path][i]
+        offset = line - starts[i]
+        return (rows[offset], hunk) if offset < len(rows) else None
+
+
 class RefactorOrigins:
     """Where a refactor commit took each line from: normalized text -> [(old path, old line)]."""
 
     def __init__(self, repo: str):
         self.repo = repo
         self.cache: dict[str, dict[str, list[tuple[str, int]]]] = {}
+        self.rows: dict[str, tuple[_HunkRows, _HunkRows, set[int]]] = {}
         self._comma_cache: OrderedDict[tuple[str, str], dict[int, tuple[int, str, str]]] = OrderedDict()
 
-    def _load(self, sha: str) -> dict[str, list[tuple[str, int]]]:
+    def _load(self, sha: str):
         origins: dict[str, list[tuple[str, int]]] = {}
+        removed_rows, added_rows = _HunkRows(), _HunkRows()
         try:
             diff = read_git_diff(self.repo, "show", "--format=", "-U0", "--no-color", "--no-ext-diff", "-M", sha)
         except subprocess.CalledProcessError:
             diff = ""
+        hunk = 0
+        inserts: set[int] = set()
         for change in parse_unified_diff(diff):
-            for number, removed in change.removed:
-                origins.setdefault(normalize_line(removed), []).append((change.old_path or change.path, number))
-        return origins
+            old_path = change.old_path or change.path
+            keys = []
+            for number, text in change.removed:
+                key = sys.intern(normalize_line(text))
+                origins.setdefault(key, []).append((old_path, number))
+                keys.append(key)
+
+            for i, header in enumerate(change.hunks):
+                hunk += 1
+                following = change.hunks[i + 1] if i + 1 < len(change.hunks) else None
+                old_end = following.old_offset if following else len(change.removed)
+                new_end = following.new_offset if following else len(change.added)
+                if (old_end - header.old_offset != header.old_count
+                        or new_end - header.new_offset != header.new_count):
+                    continue  # An incomplete hunk cannot corroborate either side.
+                if header.old_count:
+                    start = change.removed[header.old_offset][0]
+                    removed_rows.add(old_path, start, keys[header.old_offset:old_end], hunk)
+                else:
+                    inserts.add(hunk)
+                if header.new_count:
+                    added = change.added[header.new_offset:new_end]
+                    added_rows.add(change.path, added[0][0], [text for _, text in added], hunk)
+        return origins, (removed_rows, added_rows, inserts)
 
     def prefetch(self, shas: list[str]) -> None:
         """Read several refactors' diffs at once (each git call costs ~40 ms on Windows)."""
         todo = [sha for sha in dict.fromkeys(shas) if sha not in self.cache]
-        for sha, origins in zip(todo, _parallel(self._load, todo)):
-            self.cache[sha] = origins
+        for sha, (origins, rows) in zip(todo, _parallel(self._load, todo)):
+            self.cache[sha], self.rows[sha] = origins, rows
 
-    def find(self, sha: str, path: str, text: str) -> tuple[str, int] | None:
+    def find(self, sha: str, path: str, line: int, text: str) -> tuple[str, int] | None:
+        """The row this refactor replaced with `text`, which it added at `path`:`line`.
+
+        A unique match in another file is followed as before when the refactor inserted the line
+        without replacing anything there (how a file split is traced back).
+        Otherwise a removed row with the same normalized text counts only when the refactor's own diff
+        shows the correspondence: it was removed in the hunk that added the line (an in-place rewrite), or
+        the nearest substantive rows around it moved with it. The unique best candidate wins; a tie,
+        or no corroborated candidate, stops the trail at the refactor. A moved-block winner must also
+        stay ahead when every candidate's neighbours are read across the unchanged rows the diff leaves
+        out, because a copy whose blank rows the diff kept is split into hunks that hide its neighbours."""
         if sha not in self.cache:
-            self.cache[sha] = self._load(sha)
+            self.cache[sha], self.rows[sha] = self._load(sha)
         candidates = self.cache[sha].get(normalize_line(text), [])
-        same_path = [c for c in candidates if c[0] == path]
-        return (same_path or candidates or [None])[0]
+        if not candidates:
+            return None
+        removed, added, inserts = self.rows[sha]
+        child = added.get(path, line)
+        if child is None:
+            return None
+        if len(candidates) == 1 and candidates[0][0] != path and child[1] in inserts:
+            return candidates[0] if removed.get(*candidates[0]) is not None else None
+        above, below = _block(added, path, line, -1), _block(added, path, line, 1)
+        scored = []
+        for old in candidates:
+            row = removed.get(*old)
+            if row is None:
+                return None
+            in_place = row[1] == child[1]
+            moved = _common(above, removed, old, -1) + _common(below, removed, old, 1)
+            if in_place or moved:
+                scored.append(((in_place, moved), old))
+        if not scored:
+            return None
+        best = max(score for score, _ in scored)
+        top = [old for score, old in scored if score == best]
+        if len(top) != 1:
+            return None
+        if not best[0]:
+            reach = {old: _common(above, removed, old, -1, True) + _common(below, removed, old, 1, True)
+                     for old in candidates}
+            if any(reach[old] >= reach[top[0]] for old in candidates if old != top[0]):
+                return None
+        return top[0]
 
     def find_comma(self, sha: str, path: str, line: int, text: str) -> tuple[int, str] | None:
         """After an exact miss, the row this refactor replaced with `text` by adding or dropping
@@ -195,6 +285,45 @@ def _keyword_row(keyword: ast.keyword, lines: list[bytes]) -> str | None:
     return row.decode().rstrip("\r")
 
 
+def _block(rows: _HunkRows, path: str, line: int, step: int) -> list[str]:
+    """Up to _BLOCK_ROWS normalized non-trivial rows next to `line`, walking in `step` direction
+    through rows of the same diff side (stops at a row the diff does not contain)."""
+    block: list[str] = []
+    for i in range(1, _BLOCK_SCAN + 1):
+        row = rows.get(path, line + step * i)
+        if row is None:
+            break
+        text = normalize_line(row[0])
+        if not is_trivial_line(text):
+            block.append(text)
+            if len(block) == _BLOCK_ROWS:
+                break
+    return block
+
+
+def _common(block: list[str], rows: _HunkRows, old: tuple[str, int], step: int, gaps: bool = False) -> int:
+    """How many of `block`, in order, match the substantive rows next to `old` in `step` direction.
+    With `gaps`, rows the diff does not contain are stepped over instead of ending the walk."""
+    if not block:
+        return 0
+    found = 0
+    for i in range(1, _BLOCK_SCAN + 1):
+        row = rows.get(old[0], old[1] + step * i)
+        if row is None:
+            if gaps:
+                continue
+            break
+        text = row[0]
+        if is_trivial_line(text):
+            continue
+        if text != block[found]:
+            break
+        found += 1
+        if found == len(block):
+            break
+    return found
+
+
 @dataclass
 class Trail:
     sha: str  # the commit that explains the line
@@ -233,7 +362,7 @@ def trace_lines(store: Store, rev: str, path: str, texts: dict[int, str],
         for n in refactored:
             t = trail[n]
             text = historical_text.get(n, texts[n])
-            origin = origins.find(t.sha, t.path, text)
+            origin = origins.find(t.sha, t.path, t.line, text)
             old_text = None
             if origin is None:
                 comma = origins.find_comma(t.sha, t.path, t.line, text)

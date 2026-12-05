@@ -1,0 +1,52 @@
+--- a/django/db/models/fields/related.py
++++ b/django/db/models/fields/related.py
+@@ -447,5 +0,0 @@
+-        return hasattr(instance, self.cache_name)
+-
+-    def get_queryset(self, **hints):
+-        manager = self.related.related_model._default_manager
+-        # If the related manager indicates that it should be used for
+@@ -458,5 +0,0 @@
+-        if queryset is None:
+-            queryset = self.get_queryset()
+-        queryset._add_hints(instance=instances[0])
+-
+-        rel_obj_attr = attrgetter(self.related.field.attname)
+@@ -577,5 +0,0 @@
+-        return hasattr(instance, self.cache_name)
+-
+-    def get_queryset(self, **hints):
+-        manager = self.field.remote_field.model._default_manager
+-        # If the related manager indicates that it should be used for
+@@ -588,5 +0,0 @@
+-        if queryset is None:
+-            queryset = self.get_queryset()
+-        queryset._add_hints(instance=instances[0])
+-
+-        rel_obj_attr = self.field.get_foreign_related_value
+@@ -748,5 +0,0 @@
+-                queryset = super(RelatedManager, self).get_queryset()
+-
+-            queryset._add_hints(instance=instances[0])
+-            queryset = queryset.using(queryset._db or self._db)
+-
+@@ -1009,5 +0,0 @@
+-                queryset = super(ManyRelatedManager, self).get_queryset()
+-
+-            queryset._add_hints(instance=instances[0])
+-            queryset = queryset.using(queryset._db or self._db)
+-
+--- a/django/db/models/fields/related_descriptors.py
++++ b/django/db/models/fields/related_descriptors.py
+@@ -0,0 +40,5 @@
++        return hasattr(instance, self.cache_name)
++
++    def get_queryset(self, **hints):
++        manager = self.field.remote_field.model._default_manager
++        # If the related manager indicates that it should be used for
+@@ -0,0 +51,5 @@
++        if queryset is None:
++            queryset = self.get_queryset()
++        queryset._add_hints(instance=instances[0])
++
++        rel_obj_attr = self.field.get_foreign_related_value

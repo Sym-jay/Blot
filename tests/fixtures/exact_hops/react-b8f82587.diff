@@ -1,0 +1,61 @@
+--- a/packages/react-dom/src/client/ReactDOM.js
++++ b/packages/react-dom/src/client/ReactDOM.js
+@@ -191,6 +0,0 @@
+-function createRootImpl(
+-  container: DOMContainer,
+-  tag: RootTag,
+-  options: void | RootOptions,
+-) {
+-  // Tag is either LegacyRoot or Concurrent Root
+@@ -212,6 +0,0 @@
+-function ReactBlockingRoot(
+-  container: DOMContainer,
+-  tag: RootTag,
+-  options: void | RootOptions,
+-) {
+-  this._internalRoot = createRootImpl(container, tag, options);
+@@ -649,5 +0,0 @@
+-function createRoot(
+-  container: DOMContainer,
+-  options?: RootOptions,
+-): _ReactRoot {
+-  invariant(
+@@ -655,5 +0,0 @@
+-    'createRoot(...): Target container is not a DOM element.',
+-  );
+-  warnIfReactDOMContainerInDEV(container);
+-  return new ReactRoot(container, options);
+-}
+@@ -661,5 +0,0 @@
+-function createBlockingRoot(
+-  container: DOMContainer,
+-  options?: RootOptions,
+-): _ReactRoot {
+-  invariant(
+@@ -667,5 +0,0 @@
+-    'createRoot(...): Target container is not a DOM element.',
+-  );
+-  warnIfReactDOMContainerInDEV(container);
+-  return new ReactBlockingRoot(container, BatchedRoot, options);
+-}
+--- a/packages/react-dom/src/client/ReactDOMRoot.js
++++ b/packages/react-dom/src/client/ReactDOMRoot.js
+@@ -0,0 +54,6 @@
++function ReactDOMBlockingRoot(
++  container: DOMContainer,
++  tag: RootTag,
++  options: void | RootOptions,
++) {
++  this._internalRoot = createRootImpl(container, tag, options);
+@@ -0,0 +124,5 @@
++export function createBlockingRoot(
++  container: DOMContainer,
++  options?: RootOptions,
++): RootType {
++  invariant(
+@@ -0,0 +130,5 @@
++    'createRoot(...): Target container is not a DOM element.',
++  );
++  warnIfReactDOMContainerInDEV(container);
++  return new ReactDOMBlockingRoot(container, BlockingRoot, options);
++}

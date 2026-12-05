@@ -1,4 +1,4 @@
-from blot.diff import parse_unified_diff, python_docstring_lines, read_changes
+from blot.diff import Hunk, parse_unified_diff, python_docstring_lines, read_changes
 
 SAMPLE = """\
 diff --git a/app.py b/app.py
@@ -21,6 +21,8 @@ new file mode 100644
 
 def test_parse_removed_and_added_lines():
     app, new = parse_unified_diff(SAMPLE)
+    assert app.hunks == [Hunk(0, 0, 2, 1)]
+    assert new.hunks == [Hunk(0, 0, 0, 2)]
     assert app.path == "app.py" and app.old_path == "app.py"
     assert app.removed == [(10, "    self_ref = weakref.ref(self)"), (11, "    view = lambda: self_ref().send()")]
     assert app.added == [(10, "    view = lambda: self.send()")]
@@ -533,3 +535,14 @@ def test_staged_diff_preserves_physical_rows(make_repo):
     change, = read_changes(str(repo))
     assert change.removed == [(1, "-- old\r context\r"), (2, "old\x1e\ufffd")]
     assert change.added == [(1, "++ new\r fragment"), (2, "new\x0brow\r")]
+
+
+def test_hunk_metadata_records_parsed_offsets_and_declared_counts():
+    diff = ("diff --git a/first b/first\n--- a/first\n+++ b/first\n@@ -1,2 +1 @@\n--- a/x\n-old\n+++ b/x\n"
+            "@@ -9,3 +8 @@\n-kept\n"
+            "diff --git a/second b/second\n--- a/second\n+++ b/second\n@@ -0,0 +1 @@\n+new\n")
+    first, second = parse_unified_diff(diff)
+    # The second hunk is incomplete: one of three removed rows and none of its added row.
+    assert first.hunks == [Hunk(0, 0, 2, 1), Hunk(2, 1, 3, 1)]
+    assert (len(first.removed), len(first.added)) == (3, 1)
+    assert second.hunks == [Hunk(0, 0, 0, 1)]
