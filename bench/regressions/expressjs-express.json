@@ -19,7 +19,7 @@
    "fix_files": [
     "package.json"
    ],
-   "ms": 47,
+   "ms": 140,
    "findings": [],
    "removed_origins": [
     {
@@ -49,7 +49,7 @@
    "fix_files": [
     "lib/utils.js"
    ],
-   "ms": 78,
+   "ms": 292,
    "findings": [],
    "removed_origins": [
     {
@@ -79,7 +79,7 @@
    "fix_files": [
     "lib/application.js"
    ],
-   "ms": 137,
+   "ms": 615,
    "findings": [],
    "removed_origins": [
     {
@@ -121,7 +121,7 @@
    "fix_files": [
     "lib/response.js"
    ],
-   "ms": 62,
+   "ms": 249,
    "findings": [],
    "removed_origins": [
     {
@@ -151,7 +151,7 @@
    "fix_files": [
     "lib/router/index.js"
    ],
-   "ms": 193,
+   "ms": 393,
    "findings": [
     {
      "check": "removed-fix",
@@ -181,10 +181,10 @@
       184,
       186,
       198,
-      200,
-      203
+      199,
+      200
      ],
-     "count": 6,
+     "count": 7,
      "origin": "80e9ffbf5d",
      "subject": "Refactored router. Closes #639",
      "severity": 0,
@@ -211,17 +211,6 @@
      "subject": "Removed `res.header(field, value)`",
      "severity": 0,
      "refactor": false
-    },
-    {
-     "path": "lib/router/index.js",
-     "lines": [
-      199
-     ],
-     "count": 1,
-     "origin": "3d597a554d",
-     "subject": "moved files from lib/express/* to lib/",
-     "severity": 0,
-     "refactor": true
     },
     {
      "path": "lib/router/index.js",
@@ -273,7 +262,7 @@
    "fix_files": [
     "lib/response.js"
    ],
-   "ms": 37,
+   "ms": 147,
    "findings": [],
    "removed_origins": [],
    "bug": false,
@@ -292,7 +281,7 @@
     "lib/application.js",
     "lib/response.js"
    ],
-   "ms": 40,
+   "ms": 186,
    "findings": [],
    "removed_origins": [
     {
@@ -322,7 +311,7 @@
    "fix_files": [
     "lib/utils.js"
    ],
-   "ms": 0,
+   "ms": 3,
    "findings": [],
    "removed_origins": [],
    "bug": false,
@@ -340,7 +329,7 @@
    "fix_files": [
     "lib/response.js"
    ],
-   "ms": 42,
+   "ms": 208,
    "findings": [],
    "removed_origins": [
     {
@@ -370,7 +359,7 @@
    "fix_files": [
     "lib/express/view.js"
    ],
-   "ms": 1,
+   "ms": 4,
    "findings": [],
    "removed_origins": [],
    "bug": true,
@@ -388,7 +377,7 @@
    "fix_files": [
     "lib/express/server.js"
    ],
-   "ms": 0,
+   "ms": 1,
    "findings": [],
    "removed_origins": [],
    "bug": false,
@@ -406,7 +395,7 @@
    "fix_files": [
     "Makefile"
    ],
-   "ms": 42,
+   "ms": 188,
    "findings": [],
    "removed_origins": [
     {
@@ -440,7 +429,7 @@
    "fix_files": [
     "lib/express/request.js"
    ],
-   "ms": 43,
+   "ms": 171,
    "findings": [],
    "removed_origins": [
     {
@@ -470,7 +459,7 @@
    "fix_files": [
     "lib/express/plugins/cache.js"
    ],
-   "ms": 44,
+   "ms": 144,
    "findings": [],
    "removed_origins": [
     {
@@ -523,7 +512,7 @@
    "fix_files": [
     "lib/express/plugins/session.js"
    ],
-   "ms": 48,
+   "ms": 206,
    "findings": [],
    "removed_origins": [
     {
@@ -553,7 +542,7 @@
    "fix_files": [
     "lib/express.js"
    ],
-   "ms": 0,
+   "ms": 1,
    "findings": [],
    "removed_origins": [],
    "bug": false,
@@ -571,7 +560,7 @@
    "fix_files": [
     "lib/express.js"
    ],
-   "ms": 41,
+   "ms": 177,
    "findings": [],
    "removed_origins": [
     {
@@ -601,7 +590,7 @@
    "fix_files": [
     "spec/spec.plugins.flash.js"
    ],
-   "ms": 42,
+   "ms": 212,
    "findings": [],
    "removed_origins": [
     {
@@ -631,7 +620,7 @@
    "fix_files": [
     "seed.yml"
    ],
-   "ms": 40,
+   "ms": 192,
    "findings": [],
    "removed_origins": [
     {

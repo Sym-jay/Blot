@@ -23,7 +23,7 @@
    "fix_files": [
     "requests/sessions.py"
    ],
-   "ms": 94,
+   "ms": 103,
    "findings": [],
    "removed_origins": [],
    "bug": false,
@@ -41,7 +41,7 @@
    "fix_files": [
     "requests/models.py"
    ],
-   "ms": 69,
+   "ms": 79,
    "findings": [],
    "removed_origins": [
     {
@@ -125,7 +125,7 @@
    "fix_files": [
     "requests/adapters.py"
    ],
-   "ms": 102,
+   "ms": 111,
    "findings": [],
    "removed_origins": [
     {
@@ -228,7 +228,7 @@
    "fix_files": [
     "requests/models.py"
    ],
-   "ms": 0,
+   "ms": 1,
    "findings": [],
    "removed_origins": [],
    "bug": false,
@@ -282,7 +282,7 @@
    "fix_files": [
     "requests/sessions.py"
    ],
-   "ms": 39,
+   "ms": 46,
    "findings": [],
    "removed_origins": [
     {
@@ -332,7 +332,7 @@
    "fix_files": [
     "requests/utils.py"
    ],
-   "ms": 192,
+   "ms": 243,
    "findings": [],
    "removed_origins": [
     {
@@ -396,7 +396,7 @@
    "fix_files": [
     "requests/models.py"
    ],
-   "ms": 56,
+   "ms": 64,
    "findings": [],
    "removed_origins": [
     {
@@ -426,7 +426,7 @@
    "fix_files": [
     "requests/sessions.py"
    ],
-   "ms": 62,
+   "ms": 69,
    "findings": [],
    "removed_origins": [
     {
@@ -467,7 +467,7 @@
    "fix_files": [
     "requests/adapters.py"
    ],
-   "ms": 50,
+   "ms": 52,
    "findings": [],
    "removed_origins": [
     {
@@ -497,7 +497,7 @@
    "fix_files": [
     "requests/models.py"
    ],
-   "ms": 89,
+   "ms": 92,
    "findings": [],
    "removed_origins": [
     {
@@ -557,7 +557,7 @@
    "fix_files": [
     "requests/models.py"
    ],
-   "ms": 49,
+   "ms": 52,
    "findings": [],
    "removed_origins": [
     {
@@ -587,19 +587,19 @@
    "fix_files": [
     "ext/requests-logo.ai"
    ],
-   "ms": 388,
+   "ms": 629,
    "findings": [],
    "removed_origins": [
     {
      "path": "ext/requests-logo.ai",
      "lines": [
+      2,
       20,
       21,
       26,
-      28,
-      41
+      28
      ],
-     "count": 364,
+     "count": 482,
      "origin": "784fe8bbdb",
      "subject": "working requests logo",
      "severity": 0,
@@ -622,7 +622,7 @@
     "requests/adapters.py",
     "requests/utils.py"
    ],
-   "ms": 87,
+   "ms": 96,
    "findings": [],
    "removed_origins": [
     {
@@ -698,7 +698,7 @@
     "requests/api.py",
     "requests/sessions.py"
    ],
-   "ms": 84,
+   "ms": 95,
    "findings": [],
    "removed_origins": [
     {
@@ -808,7 +808,7 @@
    "fix_files": [
     "requests/packages/urllib3/connectionpool.py"
    ],
-   "ms": 47,
+   "ms": 55,
    "findings": [],
    "removed_origins": [
     {
@@ -836,7 +836,7 @@
    "kind": "revert",
    "ref": "c71f48b5f1d989644e26b9004c2af7a6f27d4708",
    "fix_files": [],
-   "ms": 39,
+   "ms": 43,
    "findings": [],
    "removed_origins": [
     {
@@ -866,7 +866,7 @@
    "fix_files": [
     "setup.py"
    ],
-   "ms": 42,
+   "ms": 45,
    "findings": [],
    "removed_origins": [
     {
@@ -933,7 +933,7 @@
     ".travis.yml",
     "Makefile"
    ],
-   "ms": 84,
+   "ms": 93,
    "findings": [],
    "removed_origins": [
     {
@@ -975,7 +975,7 @@
    "fix_files": [
     "requests/models.py"
    ],
-   "ms": 57,
+   "ms": 63,
    "findings": [],
    "removed_origins": [
     {

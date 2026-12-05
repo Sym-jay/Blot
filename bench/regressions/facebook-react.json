@@ -26,7 +26,7 @@
    "fix_files": [
     "packages/react-server/src/ReactFizzServer.js"
    ],
-   "ms": 3290,
+   "ms": 8842,
    "findings": [],
    "removed_origins": [
     {
@@ -67,7 +67,7 @@
    "fix_files": [
     "compiler/crates/react_compiler_lowering/src/build_hir.rs"
    ],
-   "ms": 87,
+   "ms": 184,
    "findings": [],
    "removed_origins": [
     {
@@ -103,7 +103,7 @@
     "packages/react-server-dom-unbundled/src/server/ReactFlightDOMServerNode.js",
     "packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js"
    ],
-   "ms": 541,
+   "ms": 1696,
    "findings": [],
    "removed_origins": [
     {
@@ -272,7 +272,7 @@
     "packages/shared/forks/ReactFeatureFlags.www-dynamic.js",
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 598,
+   "ms": 869,
    "findings": [],
    "removed_origins": [
     {
@@ -324,7 +324,7 @@
    "fix_files": [
     "packages/react-refresh/src/ReactFreshRuntime.js"
    ],
-   "ms": 1388,
+   "ms": 1547,
    "findings": [],
    "removed_origins": [
     {
@@ -367,7 +367,7 @@
     "package.json",
     "scripts/react-compiler/build-compiler.sh"
    ],
-   "ms": 158,
+   "ms": 167,
    "findings": [],
    "removed_origins": [
     {
@@ -405,7 +405,7 @@
     "packages/shared/forks/ReactFeatureFlags.test-renderer.www.js",
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 1659,
+   "ms": 1679,
    "findings": [],
    "removed_origins": [
     {
@@ -529,7 +529,7 @@
     "compiler/packages/eslint-plugin-react-compiler/rollup.config.js",
     "compiler/packages/eslint-plugin-react-compiler/src/rules/ReactCompilerRule.ts"
    ],
-   "ms": 838,
+   "ms": 1024,
    "findings": [],
    "removed_origins": [
     {
@@ -583,7 +583,7 @@
     "packages/react-reconciler/src/ReactFiberRootScheduler.js",
     "packages/react-reconciler/src/ReactFiberWorkLoop.js"
    ],
-   "ms": 873,
+   "ms": 984,
    "findings": [
     {
      "check": "removed-fix",
@@ -702,7 +702,7 @@
     "packages/react-reconciler/src/ReactFiberRootScheduler.js",
     "packages/react-reconciler/src/ReactFiberWorkLoop.js"
    ],
-   "ms": 1404,
+   "ms": 1633,
    "findings": [
     {
      "check": "removed-fix",
@@ -882,7 +882,7 @@
    "fix_files": [
     "compiler/packages/eslint-plugin-react-compiler/src/rules/ReactCompilerRule.ts"
    ],
-   "ms": 495,
+   "ms": 638,
    "findings": [],
    "removed_origins": [
     {
@@ -924,7 +924,7 @@
     "packages/react-client/src/ReactFlightClient.js",
     "packages/react-server/src/ReactFlightServer.js"
    ],
-   "ms": 369,
+   "ms": 692,
    "findings": [],
    "removed_origins": [
     {
@@ -979,7 +979,7 @@
     "packages/shared/forks/ReactFeatureFlags.www-dynamic.js",
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 496,
+   "ms": 797,
    "findings": [],
    "removed_origins": [
     {
@@ -1032,7 +1032,7 @@
     "packages/shared/forks/ReactFeatureFlags.www-dynamic.js",
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 210,
+   "ms": 346,
    "findings": [],
    "removed_origins": [
     {
@@ -1075,7 +1075,7 @@
     "packages/react-reconciler/src/ReactFiberClassComponent.js",
     "packages/react/src/ReactBaseClasses.js"
    ],
-   "ms": 791,
+   "ms": 1141,
    "findings": [],
    "removed_origins": [
     {
@@ -1140,7 +1140,7 @@
    "fix_files": [
     "packages/react-dom-bindings/src/shared/isUnitlessNumber.js"
    ],
-   "ms": 2,
+   "ms": 3,
    "findings": [],
    "removed_origins": [],
    "bug": false,
@@ -1159,7 +1159,7 @@
     "packages/shared/forks/ReactFeatureFlags.www-dynamic.js",
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 241,
+   "ms": 315,
    "findings": [],
    "removed_origins": [
     {
@@ -1202,7 +1202,7 @@
     "packages/react-reconciler/src/ReactFiberWorkLoop.js",
     "scripts/jest/matchers/toWarnDev.js"
    ],
-   "ms": 1148,
+   "ms": 1871,
    "findings": [],
    "removed_origins": [
     {
@@ -1276,7 +1276,7 @@
     "packages/shared/forks/ReactFeatureFlags.www-dynamic.js",
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 2036,
+   "ms": 3261,
    "findings": [],
    "removed_origins": [
     {
@@ -1419,7 +1419,7 @@
     "dangerfile.js",
     "scripts/rollup/bundles.js"
    ],
-   "ms": 306,
+   "ms": 865,
    "findings": [],
    "removed_origins": [
     {
@@ -1499,7 +1499,7 @@
     "packages/react-reconciler/src/ReactFiberWorkLoop.new.js",
     "packages/react-reconciler/src/ReactFiberWorkLoop.old.js"
    ],
-   "ms": 1594,
+   "ms": 1976,
    "findings": [],
    "removed_origins": [
     {
@@ -1829,7 +1829,7 @@
     "packages/react-reconciler/src/ReactFiberUnwindWork.old.js",
     "packages/react-reconciler/src/ReactInternalTypes.js"
    ],
-   "ms": 2322,
+   "ms": 3570,
    "findings": [],
    "removed_origins": [
     {
@@ -2144,7 +2144,7 @@
     "packages/shared/forks/ReactFeatureFlags.www-dynamic.js",
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 1626,
+   "ms": 2539,
    "findings": [],
    "removed_origins": [
     {
@@ -2283,7 +2283,7 @@
    "kind": "revert",
    "ref": "f6c130f6145dbae5436625560f520957b5e27859",
    "fix_files": [],
-   "ms": 1034,
+   "ms": 1661,
    "findings": [],
    "removed_origins": [
     {
@@ -2393,7 +2393,7 @@
    "fix_files": [
     "packages/react/package.json"
    ],
-   "ms": 111,
+   "ms": 146,
    "findings": [],
    "removed_origins": [],
    "bug": true,
@@ -2418,7 +2418,7 @@
     "packages/react-devtools-shared/src/devtools/views/DevTools.js",
     "packages/react-devtools-shared/src/devtools/views/DuplicateInstallationDialog.js"
    ],
-   "ms": 2,
+   "ms": 3,
    "findings": [],
    "removed_origins": [],
    "bug": true,
@@ -2443,7 +2443,7 @@
     "packages/react-devtools-shared/src/devtools/views/DevTools.js",
     "packages/react-devtools-shared/src/devtools/views/DuplicateInstallationDialog.js"
    ],
-   "ms": 3350,
+   "ms": 5211,
    "findings": [],
    "removed_origins": [
     {
@@ -2506,7 +2506,7 @@
     "packages/react-devtools-shared/src/devtools/views/DevTools.js",
     "packages/react-devtools-shared/src/devtools/views/DuplicateInstallationDialog.js"
    ],
-   "ms": 3889,
+   "ms": 6149,
    "findings": [],
    "removed_origins": [
     {
@@ -2571,7 +2571,7 @@
     "packages/react-native-renderer/src/ReactFabricHostConfig.js",
     "packages/react-native-renderer/src/ReactNativeHostConfig.js"
    ],
-   "ms": 4361,
+   "ms": 6234,
    "findings": [
     {
      "check": "forgot-related-file",
@@ -2642,7 +2642,7 @@
    "fix_files": [
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 123,
+   "ms": 135,
    "findings": [],
    "removed_origins": [
     {
@@ -2672,7 +2672,7 @@
    "fix_files": [
     "packages/react-dom/src/server/ReactDOMServerFormatConfig.js"
    ],
-   "ms": 7,
+   "ms": 13,
    "findings": [],
    "removed_origins": [],
    "bug": true,
@@ -2691,7 +2691,7 @@
     "packages/react-reconciler/src/ReactFiberCommitWork.new.js",
     "packages/react-reconciler/src/ReactFiberCommitWork.old.js"
    ],
-   "ms": 439,
+   "ms": 618,
    "findings": [],
    "removed_origins": [
     {
@@ -2740,7 +2740,7 @@
    "fix_files": [
     "packages/eslint-plugin-react-hooks/src/ExhaustiveDeps.js"
    ],
-   "ms": 252,
+   "ms": 305,
    "findings": [],
    "removed_origins": [
     {
@@ -2808,7 +2808,7 @@
     "packages/react/src/jsx/ReactJSXElementValidator.js",
     "packages/shared/isArray.js"
    ],
-   "ms": 5150,
+   "ms": 7824,
    "findings": [],
    "removed_origins": [
     {
@@ -3246,7 +3246,7 @@
     "packages/react-reconciler/src/ReactTypeOfMode.js",
     "packages/shared/ReactFeatureFlags.js"
    ],
-   "ms": 5690,
+   "ms": 8505,
    "findings": [
     {
      "check": "removed-fix",
@@ -3374,10 +3374,10 @@
       64,
       72,
       172,
-      175,
-      181
+      174,
+      175
      ],
-     "count": 6,
+     "count": 8,
      "origin": "b8f8258775",
      "subject": "Split ReactDOM entry point (#17331)",
      "severity": 0,
@@ -3398,11 +3398,9 @@
     {
      "path": "packages/react-dom/src/client/ReactDOMRoot.js",
      "lines": [
-      66,
-      174,
-      180
+      66
      ],
-     "count": 3,
+     "count": 1,
      "origin": "283ce53204",
      "subject": "Add ReactDOM.unstable_createSyncRoot (#15504)",
      "severity": 0,
@@ -3998,7 +3996,7 @@
     "packages/react-devtools-extensions/firefox/manifest.json",
     "packages/react-devtools-shared/src/hook.js"
    ],
-   "ms": 3957,
+   "ms": 5619,
    "findings": [],
    "removed_origins": [
     {
@@ -4305,7 +4303,7 @@
     "packages/react-devtools-extensions/firefox/manifest.json",
     "packages/react-devtools-shared/src/hook.js"
    ],
-   "ms": 4754,
+   "ms": 3593,
    "findings": [],
    "removed_origins": [
     {
@@ -4585,7 +4583,7 @@
     "packages/react-native-renderer/src/ReactFabricHostConfig.js",
     "packages/react-native-renderer/src/ReactNativeHostConfig.js"
    ],
-   "ms": 678,
+   "ms": 335,
    "findings": [],
    "removed_origins": [
     {
@@ -4657,7 +4655,7 @@
     "packages/shared/forks/ReactFeatureFlags.www-dynamic.js",
     "packages/shared/forks/ReactFeatureFlags.www.js"
    ],
-   "ms": 1229,
+   "ms": 559,
    "findings": [],
    "removed_origins": [
     {
