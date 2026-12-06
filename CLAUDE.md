@@ -85,7 +85,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   (`why`, `map`, `readded-bug`) still use `splitlines()`.
 - #62 (2026-12-05, closes #59): an exact refactor hop must be corroborated by the refactor's diff
   (same hunk, or neighbouring rows moved with it); ties stop. All results unchanged (70/126, 12/71).
-  Cost: slower large traces and replays, more memory; #63 tracks it.
+  Cost: replays only 1–2% slower in a clean A/B (2026-12-06); #62 measured a big Django check +21% and
+  2.5x memory, unconfirmed here; #63.
 - `forgot-related-file` is opt-in since 2026-12-06 (`enabled-checks`; `Check.on_by_default = False`):
   0 useful of 54 labelled. Precision 70/126 → 70/117 (59.8%), recall unchanged.
 - `--github` re-measured (2026-11-27, after #45): precision 55.6% → 54.5% (+9 useful, +10 noise), recall

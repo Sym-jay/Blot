@@ -224,7 +224,7 @@ Two correctness fixes that change no measured result.
 | Flask `blot check` | ~123 ms | ~124 ms |
 
 The cost is in large traces: #62 measured a Django forced check 21% slower and retained memory about
-2.5x, and our replays ran noticeably slower (not yet a controlled A/B). Tracked in #63.
+2.5x. A clean A/B of the replays (alternating runs, same machine) found them only 1–2% slower (requests 81 → 83 s, Django 278 → 283 s). Tracked in #63.
 
 ### Kept: `forgot-related-file` is opt-in (2026-12-06)
 
