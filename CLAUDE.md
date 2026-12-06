@@ -76,8 +76,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   at severity 1); none came from tracing or the matcher. 46 misses are outside the model (new code,
   feature lines, build/deps). Re-run with `bench/regressions.py run` after any classify/check change.
   Judging rule: a revert is a bug only if a message/PR/changelog/ticket says what broke.
-- Precision (2026-11-29, after #58): 70/126 useful (55.6%); Django 1.43 / 10 commits (over the ≤ 1
-  target), others ≤ 0.64. Recall 12/71 on target (12/27 within model).
+- Precision (2026-12-06, co-change opt-in): 70/117 useful (59.8%); Django 1.43 / 10 commits (over the
+  ≤ 1 target), others ≤ 0.46. Recall 12/71 on target (12/27 within model).
 - #58 (Sandro850): the refactor hop follows Black's trailing commas via a verified AST fallback
   (`RefactorOrigins.find_comma`); simpler index-only versions misattributed identical calls.
 - #61 (2026-12-04): `parse_unified_diff` follows `@@` hunk counts, so `-- `/`++ ` source rows aren't
@@ -86,7 +86,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - #62 (2026-12-05, closes #59): an exact refactor hop must be corroborated by the refactor's diff
   (same hunk, or neighbouring rows moved with it); ties stop. All results unchanged (70/126, 12/71).
   Cost: slower large traces and replays, more memory; #63 tracks it.
-  `forgot-related-file` has 0 useful warnings in 45 labelled; candidate to become opt-in.
+- `forgot-related-file` is opt-in since 2026-12-06 (`enabled-checks`; `Check.on_by_default = False`):
+  0 useful of 54 labelled. Precision 70/126 → 70/117 (59.8%), recall unchanged.
 - `--github` re-measured (2026-11-27, after #45): precision 55.6% → 54.5% (+9 useful, +10 noise), recall
   11 → 12 of 71 on target. Opt-in, not default. `regressions.py run --github` exists.
 - Kept (2026-11-27): explicit bug-fix markers (`[Bugfix]`, `Bugfix:`, …) make a commit a fix

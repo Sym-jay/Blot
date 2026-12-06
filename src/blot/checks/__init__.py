@@ -12,7 +12,9 @@ REGISTRY: list[type[Check]] = [RemovedFix, ReaddedBug, ForgotRelatedFile]
 
 
 def all_checks(config: Config) -> list[Check]:
-    return [cls() for cls in REGISTRY if cls.id not in config.disabled_checks]
+    """The checks to run: on-by-default ones plus `enabled-checks`, minus `disabled-checks`."""
+    return [cls() for cls in REGISTRY
+            if (cls.on_by_default or cls.id in config.enabled_checks) and cls.id not in config.disabled_checks]
 
 
 __all__ = ["REGISTRY", "Check", "Finding", "all_checks"]

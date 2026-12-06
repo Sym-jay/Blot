@@ -108,8 +108,7 @@ independently on all five repos before merging. Cost: Django is further over the
 | other: code moved to another file, fix behaviour kept while restructuring, generic re-added lines | 18 | case by case |
 
 **`forgot-related-file` has shown no useful warning yet**: 0/45 before this release, 0/9 after. It
-stays on, because the remaining warnings are rare (React only), but it is the first candidate to
-become opt-in if real-world reports agree.
+became opt-in after 0.7.3 (see below).
 
 ## Does `--github` help? (measured 2026-11-01)
 
@@ -226,6 +225,22 @@ Two correctness fixes that change no measured result.
 
 The cost is in large traces: #62 measured a Django forced check 21% slower and retained memory about
 2.5x, and our replays ran noticeably slower (not yet a controlled A/B). Tracked in #63.
+
+### Kept: `forgot-related-file` is opt-in (2026-12-06)
+
+The co-change check never produced a useful warning: 0 of 54 labelled across all five repos (45 before
+0.6.0, 9 since, all in React, e.g. a change to one test renderer without its sibling). It is now off
+unless listed in `enabled-checks = ["forgot-related-file"]`. Computed from the 0.7.3 replays, since
+turning a check off only drops its warnings:
+
+| | Before | After |
+|---|---|---|
+| Precision, all five | 70/126 (55.6%) | **70/117 (59.8%)** |
+| facebook/react | 9/31 (29%), 0.64 / 10 commits, 4.6% of commits | **9/22 (41%), 0.46 / 10 commits, 3.5%** |
+| Other four repos | no co-change warnings | unchanged |
+| Recall | 12/71 | 12/71: the one recall pair where it warned (React `e9b2028b`) was already a miss outside the model |
+
+`blot guard` already left it out. The check, its config keys and its bench cases stay.
 
 ### Tried and dropped: a per-commit warning budget (2026-11-25)
 

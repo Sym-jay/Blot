@@ -26,6 +26,7 @@ class Finding:
 class Check(ABC):
     id: str = ""
     description: str = ""
+    on_by_default: bool = True  # False: runs only when listed in `enabled-checks`
 
     @abstractmethod
     def run(self, changes: list[FileChange], store: Store, config: Config) -> list[Finding]:

@@ -5,7 +5,8 @@
     [tool.blot]
     min-severity = 2
     cochange-min-confidence = 0.8
-    disabled-checks = ["forgot-related-file"]
+    enabled-checks = ["forgot-related-file"]   # opt-in checks (forgot-related-file is off by default)
+    disabled-checks = ["readded-bug"]
     ignore-paths = ["vendor/*"]
     check-tests = false   # tests and docs are skipped unless you opt in
     check-docs = false
@@ -29,6 +30,8 @@ class Config:
     cochange_min_support: int = 5
     # skip commits touching more files than this when mining co-change (mass reformat, renames)
     cochange_max_files_per_commit: int = 30
+    # opt-in checks to turn on (forgot-related-file is off by default); disabled_checks wins
+    enabled_checks: list[str] = field(default_factory=list)
     disabled_checks: list[str] = field(default_factory=list)
     ignore_paths: list[str] = field(default_factory=list)
     # test and docs files are skipped by default: replays on real repos showed most warnings

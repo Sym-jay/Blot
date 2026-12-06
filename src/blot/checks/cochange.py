@@ -30,6 +30,8 @@ def is_variant(a: str, b: str) -> bool:
 class ForgotRelatedFile(Check):
     id = "forgot-related-file"
     description = "Changed a file without the file that usually changes with it"
+    # opt-in: 0 of 54 labelled replay warnings were useful (bench/RESULTS.md)
+    on_by_default = False
 
     def run(self, changes, store, config) -> list[Finding]:
         ignored = lambda p: is_skipped(p, config)  # noqa: E731
