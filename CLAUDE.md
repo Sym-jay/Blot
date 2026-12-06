@@ -96,6 +96,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   69/124 → 69/125. Rules are now judged on recall (`bench/regressions/`) as well as precision.
 - Tried and dropped (2026-11-01): "fix word + PR number" as an offline fix rule: +85 warnings at 22%
   useful. Don't retry it without a narrower signal (see bench/RESULTS.md).
+- Tried and dropped (2026-12-06): Django Trac ticket types as labels. Django 1.43 → 2.39 / 10 commits,
+  demotion lost 5 useful vs 4 noise ("Cleanup/optimization" holds real fixes), recall net 0.
 - Known recall limit: tracing only passes commits classified as refactors, so a big non-refactor rewrite
   hides older fixes (e.g. Flask `c2705ffd` hides fix #2935 in `ctx.py` `copy()`). Diagnosed 2026-11-18:
   `c2705ffd` really changed those tokens (`self.session` → `self._session`), so no "unchanged line" rule

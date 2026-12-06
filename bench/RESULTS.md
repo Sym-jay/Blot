@@ -242,6 +242,26 @@ turning a check off only drops its warnings:
 
 `blot guard` already left it out. The check, its config keys and its bench cases stay.
 
+### Tried and dropped: Django's Trac ticket types (2026-12-06)
+
+Django tracks bugs in Trac, so `--github` can't help it. The idea: read each `Fixed #N` ticket's type
+from Trac's public CSV export and treat it like a GitHub label (Bug → `bug`, New feature → `feature`,
+Cleanup/optimization → `cleanup`), through the same `adjust_for_labels` rule. 17,225 tickets were
+looked up (5,444 Bug, 3,955 Cleanup, 1,562 New feature, 4,670 untyped; older `defect`/`enhancement`
+types were left unmapped). Measured on the labelled Django replay and the 40 Django recall pairs:
+
+| Django | Now | With ticket types |
+|---|---|---|
+| Warnings / 10 commits | 1.43 | **2.39** (54 of the 57 new warnings cite Bug tickets) |
+| Labelled warnings demoted away | | 9: **5 useful**, 4 noise |
+| Recall on target | 10/39 | 10/39 (one miss gained, one hit lost) |
+
+Both halves fail. Demoting loses more useful warnings than noise, because Django files many real fixes
+as "Cleanup/optimization" (#36560, "Prevented UpdateCacheMiddleware from caching responses with
+no-cache", cost three useful warnings, and #26001 cost a recall hit). Upgrading Bug tickets adds 67%
+more warnings to the one repo already over the volume target, for no net recall. Not kept, not even as
+an opt-in. A ticket's type says how Django triaged the request, not whether the code is load-bearing.
+
 ### Tried and dropped: a per-commit warning budget (2026-11-25)
 
 Idea: show at most N warnings per commit, ranked by strength (strong defect or CVE wording first, then
