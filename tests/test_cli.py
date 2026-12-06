@@ -11,6 +11,18 @@ def test_registry_has_three_checks():
     assert [c.id for c in REGISTRY] == ["removed-fix", "readded-bug", "forgot-related-file"]
 
 
+def test_forgot_related_file_is_opt_in():
+    from blot.checks import all_checks
+    from blot.config import Config
+
+    ids = lambda config: [c.id for c in all_checks(config)]  # noqa: E731
+    assert ids(Config()) == ["removed-fix", "readded-bug"]
+    assert ids(Config(enabled_checks=["forgot-related-file"])) == ["removed-fix", "readded-bug", "forgot-related-file"]
+    assert ids(Config(enabled_checks=["forgot-related-file"], disabled_checks=["forgot-related-file", "readded-bug"])) == [
+        "removed-fix"
+    ]
+
+
 def test_check_builds_the_index_on_first_run_then_refreshes_it(make_repo, capsys):
     import subprocess
 

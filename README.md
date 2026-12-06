@@ -14,7 +14,7 @@ Blot warns you *before you commit* when your change:
 
 - **removes a fix**: deletes or edits code that was added to fix a bug
 - **re-adds a bug**: brings back a line that a bug fix deliberately removed
-- **forgets a related file**: changes `A` but not `B`, when the two almost always change together
+- **forgets a related file** (opt-in): changes `A` but not `B`, when the two almost always change together
 
 It runs locally, needs no account or AI, and stays quiet unless the history gives it a real reason to speak.
 
@@ -22,7 +22,7 @@ It runs locally, needs no account or AI, and stays quiet unless the history give
 
 *A real run on Flask. Plain `git blame` points to a 2023 commit that only moved this line; Blot traces past it to the 2020 fix that explains it. (Regenerate with `python assets/demo/make_demo.py`.)*
 
-> **Status:** alpha. The checks, `why`, `map`, the agent guard and the MCP server all work and are tested live; a check takes about 500 ms on Flask. Measured on the last 500 commits of Flask, requests, Express, Django and React, it warns on 0.6–11% of commits, and 70 of its 126 warnings (56%, each labelled by hand) were worth a reviewer's time. Numbers and method: [bench/RESULTS.md](bench/RESULTS.md).
+> **Status:** alpha. The checks, `why`, `map`, the agent guard and the MCP server all work and are tested live; a check takes about 500 ms on Flask. Measured on the last 500 commits of Flask, requests, Express, Django and React, it warns on 0.6–11% of commits, and 70 of its 117 warnings (60%, each labelled by hand) were worth a reviewer's time. Numbers and method: [bench/RESULTS.md](bench/RESULTS.md).
 
 ## What Blot catches, and what it doesn't
 
@@ -68,6 +68,7 @@ blot install-hook     # adds Blot to .git/hooks/pre-commit without touching exis
 For the latest unreleased code, use `pip install git+https://github.com/Sym-jay/Blot` instead.
 
 Remove it any time with `blot install-hook --uninstall`. Settings go in `[tool.blot]` in `pyproject.toml` or a `.blot.toml` file (see `src/blot/config.py`).
+The related-file check is off by default (none of its 54 labelled warnings were useful); turn it on with `enabled-checks = ["forgot-related-file"]`.
 
 Or with the [pre-commit](https://pre-commit.com) framework, see `.pre-commit-hooks.yaml`.
 

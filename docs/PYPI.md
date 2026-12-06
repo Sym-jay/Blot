@@ -6,7 +6,7 @@ Blot warns you *before you commit* when your change:
 
 - **removes a fix**: deletes or edits code that was added to fix a bug
 - **re-adds a bug**: brings back a line that a bug fix deliberately removed
-- **forgets a related file**: changes `A` but not `B`, when the two almost always change together
+- **forgets a related file** (opt-in): changes `A` but not `B`, when the two almost always change together
 
 It runs locally, needs no account or AI, and stays quiet unless the history gives it a real reason to speak.
 
