@@ -45,7 +45,7 @@ cd ~/wl/flask && git checkout <head from the labels file>
 blot bench --replay 500 --labels path/to/Blot/bench/labels/pallets-flask.json
 ```
 
-`bench/labels/` holds a hand verdict for every replay warning on the five reference repos. With
+`bench/labels/` holds a hand verdict for every replay warning on the six reference repos. With
 `--labels`, replay prints `precision: X useful / Y labelled` and marks each warning `[useful]`,
 `[noise]` or `[?]`. Add `--update-labels` to append new, unlabelled warnings (`"verdict": null`) to the
 file, then fill them in. Labels match on commit, check, path and the commit the warning cites, so

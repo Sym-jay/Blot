@@ -15,7 +15,7 @@ always changes with another (`forgot-related-file`). Mascot: Sora the slime. Own
   - `fixmap.py` (`blot map`), `mcp.py` (stdio MCP server, both protocol eras; `install-mcp` in `hooks.py`)
   - `guard.py` (Claude Code hook; installer in `hooks.py`), `why.py`, `github.py` (`index --github` via `gh api graphql`), `bench.py` (cases + `--replay N`)
 - `bench/cases.json` scripted real-world cases (33/33); `bench/labels/` hand verdicts for every replay
-  warning on the 5 reference repos; `bench/RESULTS.md` replay numbers, precision and recall
+  warning on the 6 reference repos (Vite added 2026-12-09); `bench/RESULTS.md` replay numbers, precision and recall
 - `bench/regressions.py` (collect / run / report) + `bench/regressions/<repo>.json`: recall on real
   regressions (culprit commits named by a later fix), with hand judgements per pair
 - `action.yml` GitHub Action; `.github/workflows/blot.yml` runs it on Blot's own PRs
@@ -28,7 +28,7 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 .venv/Scripts/python -m pytest -q
 .venv/Scripts/blot bench --workdir <short path>     # must stay 33/33 (e.g. %LOCALAPPDATA%\Temp\wl\b33)
 ```
-- Any change to `classify.py` or a check: on each of the 5 clones, checked out at the `head` in its
+- Any change to `classify.py` or a check: on each of the 6 clones, checked out at the `head` in its
   labels file, run `blot bench --replay 500 --labels bench/labels/<repo>.json --update-labels`. Keep a
   rule only if precision rises and no `useful` warning disappears; label any new `null` verdicts
   (rules in bench/README.md). Targets: ≤ 1 warning / 10 commits, precision ≥ 80%.
@@ -76,8 +76,11 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   at severity 1); none came from tracing or the matcher. 46 misses are outside the model (new code,
   feature lines, build/deps). Re-run with `bench/regressions.py run` after any classify/check change.
   Judging rule: a revert is a bug only if a message/PR/changelog/ticket says what broke.
-- Precision (2026-12-06, co-change opt-in): 70/117 useful (59.8%); Django 1.43 / 10 commits (over the
-  ≤ 1 target), others ≤ 0.46. Recall 12/71 on target (12/27 within model).
+- Precision (2026-12-09, six repos): 84/148 useful (56.8%); the five tuned repos 70/117 (59.8%), Vite
+  14/31 (45%, untuned). Django 1.43 / 10 commits (over the ≤ 1 target), others ≤ 0.62. Recall 13/81 on
+  target (13/31 within model). Vite clone: `wl\rp\vite` at e6dcf986d (conventional commits).
+- Lead (2026-12-09): all 3 Vite in-model misses are `fix: <description>` commits with no defect word
+  (sev 1). Next experiment: treat conventional `fix:`/`fix(scope):` like `[Bugfix]`, measured on all six.
 - #58 (Sandro850): the refactor hop follows Black's trailing commas via a verified AST fallback
   (`RefactorOrigins.find_comma`); simpler index-only versions misattributed identical calls.
 - #61 (2026-12-04): `parse_unified_diff` follows `@@` hunk counts, so `-- `/`++ ` source rows aren't

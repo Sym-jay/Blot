@@ -1,0 +1,1245 @@
+{
+ "repo": "C:\\Users\\N Jayasankar\\AppData\\Local/Temp/wl/rp/vite",
+ "head": "e6dcf986d63006cf31fdaa3dc31fdfa4237f11b6",
+ "max_files": 50,
+ "cap": 40,
+ "candidates": 24,
+ "dropped": {
+  "sha not found or not an ancestor of the fix": 1
+ },
+ "pairs": [
+  {
+   "culprit": "833fc302f3",
+   "culprit_subject": "fix: escape ids with multiple null bytes (#22687)",
+   "fix": "cccef55dfa",
+   "fix_subject": "fix: revert, \"fix: escape ids with multiple null bytes (#22687)\"",
+   "fix_date": "2026-06-30",
+   "kind": "revert",
+   "ref": "833fc302f3f4a5030f49207b5fbf10422f3247a2",
+   "fix_files": [
+    "packages/vite/src/shared/utils.ts"
+   ],
+   "ms": 365,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/plugins/css.ts",
+     "lines": [
+      3226
+     ],
+     "count": 1,
+     "origin": "92125b41e4",
+     "subject": "fix(css): stabilize css module hashes with lightningcss in dev mode (#19481)",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/shared/utils.ts",
+     "lines": [
+      14,
+      22
+     ],
+     "count": 2,
+     "origin": "71f08e766c",
+     "subject": "fix(hmr): dedupe virtual modules in module graph (#10144)",
+     "severity": 1,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "reverted with no stated bug (direct revert commit, nothing in the changelog)"
+  },
+  {
+   "culprit": "2531ac7ccd",
+   "culprit_subject": "fix: resolve pnpm .modules.yaml from workspace root instead of cwd (#22757)",
+   "fix": "cf97711963",
+   "fix_subject": "fix: revert, \"fix: resolve pnpm .modules.yaml from workspace root instead of cwd (#22757)\"",
+   "fix_date": "2026-06-30",
+   "kind": "revert",
+   "ref": "2531ac7ccd1d581df5febe4a3814226ba8939a20",
+   "fix_files": [
+    "packages/vite/src/node/server/index.ts"
+   ],
+   "ms": 197,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/server/index.ts",
+     "lines": [
+      1228
+     ],
+     "count": 1,
+     "origin": "0e1f437d53",
+     "subject": "refactor: introduce `mergeWithDefaults` and organize how default values for config options are set (#18550)",
+     "severity": 0,
+     "refactor": true
+    },
+    {
+     "path": "packages/vite/src/node/server/index.ts",
+     "lines": [
+      1266,
+      1276
+     ],
+     "count": 2,
+     "origin": "092320bfe1",
+     "subject": "fix: apply correct fs restrictions for pnpm gvs (#22415)",
+     "severity": 1,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "reverted with no stated bug and re-landed later (#22825)"
+  },
+  {
+   "culprit": "acfe939e1f",
+   "culprit_subject": "perf(deps): replace debug with obug (#21107)",
+   "fix": "2d66b7b14a",
+   "fix_subject": "fix: revert \"perf(deps): replace debug with obug (#21107)\"",
+   "fix_date": "2025-11-20",
+   "kind": "revert",
+   "ref": "acfe939e1f7c303c34b0b39b883cc302da767fa2",
+   "fix_files": [
+    "package.json",
+    "packages/vite/package.json",
+    "packages/vite/rolldown.config.ts",
+    "packages/vite/src/node/utils.ts",
+    "pnpm-workspace.yaml"
+   ],
+   "ms": 427,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "package.json",
+     "lines": [
+      49
+     ],
+     "count": 1,
+     "origin": "0bb3995a7d",
+     "subject": "fix(deps): update all non-major dependencies (#14961)",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "package.json",
+     "lines": [
+      68
+     ],
+     "count": 1,
+     "origin": "5029720845",
+     "subject": "chore(deps): update rolldown-related dependencies (#21127)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/package.json",
+     "lines": [
+      115
+     ],
+     "count": 1,
+     "origin": "88af2ae7df",
+     "subject": "fix(deps): update all non-major dependencies (#20773)",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/package.json",
+     "lines": [
+      140,
+      141
+     ],
+     "count": 2,
+     "origin": "5029720845",
+     "subject": "chore(deps): update rolldown-related dependencies (#21127)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/rolldown.config.ts",
+     "lines": [
+      81
+     ],
+     "count": 1,
+     "origin": "7753b02884",
+     "subject": "chore: use rolldown to bundle Vite itself (#19925)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/utils.ts",
+     "lines": [
+      186
+     ],
+     "count": 1,
+     "origin": "89e49773e6",
+     "subject": "refactor: make debugger nullable (#12687)",
+     "severity": 0,
+     "refactor": true
+    }
+   ],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "dependency swap reverted with no stated bug"
+  },
+  {
+   "culprit": "476e572414",
+   "culprit_subject": "fix: only watch needed env files (#15365)",
+   "fix": "d1b143fd58",
+   "fix_subject": "fix: hmr for env files, regression from #15365 (#15559)",
+   "fix_date": "2024-01-10",
+   "kind": "regression-pr",
+   "ref": "#15365",
+   "fix_files": [
+    "packages/vite/src/node/server/hmr.ts"
+   ],
+   "ms": 243,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/env.ts",
+     "lines": [
+      8
+     ],
+     "count": 1,
+     "origin": "6f9d39dcd3",
+     "subject": "fix(hmr): dev mode reduce unnecessary restart (#14426)",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/env.ts",
+     "lines": [
+      33
+     ],
+     "count": 1,
+     "origin": "d619460b14",
+     "subject": "fix: env variables override (#10113)",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/env.ts",
+     "lines": [
+      34
+     ],
+     "count": 1,
+     "origin": "4215e22696",
+     "subject": "refactor: simplify lookupFile (#12585)",
+     "severity": 0,
+     "refactor": true
+    },
+    {
+     "path": "packages/vite/src/node/server/index.ts",
+     "lines": [
+      417
+     ],
+     "count": 1,
+     "origin": "56a5740bc7",
+     "subject": "fix(server): avoid chokidar throttling on startup (#15347)",
+     "severity": 1,
+     "refactor": false
+    }
+   ],
+   "bug": true,
+   "verdict": "miss-gap",
+   "note": "classification: getEnvFilesForMode() from 'fix(hmr): dev mode reduce unnecessary restart (#14426)' (sev 1, conventional fix: with no defect word) started returning full paths, which broke its hmr.ts caller (#15559)"
+  },
+  {
+   "culprit": "5c9abf7a5e",
+   "culprit_subject": "release: v4.3.9",
+   "fix": "2a30a07e33",
+   "fix_subject": "chore: revert prev release commit",
+   "fix_date": "2023-05-24",
+   "kind": "revert",
+   "ref": "5c9abf7a5eab12761683d793c61502407f28e481",
+   "fix_files": [
+    "packages/vite/package.json"
+   ],
+   "ms": 51,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/vite/package.json",
+     "lines": [
+      3
+     ],
+     "count": 1,
+     "origin": "3f3fff2e25",
+     "subject": "release: v4.3.8",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "release commit reverted"
+  },
+  {
+   "culprit": "0a1db8c147",
+   "culprit_subject": "fix: check if build exists so preview doesn't show 404s due to nonexistent build (#10564)",
+   "fix": "3aaa0ea502",
+   "fix_subject": "fix(preview): Revert #10564 - throw Error on missing outDir (#11335)",
+   "fix_date": "2022-12-12",
+   "kind": "revert",
+   "ref": "0a1db8c1",
+   "fix_files": [
+    "packages/vite/src/node/preview.ts"
+   ],
+   "ms": 57,
+   "findings": [],
+   "removed_origins": [],
+   "bug": true,
+   "verdict": "miss-outside",
+   "note": "the new missing-outDir error broke configurePreviewServer setups (#11335); new code"
+  },
+  {
+   "culprit": "f328f613cc",
+   "culprit_subject": "fix: expose server as Http2SecureServer type (#10196)",
+   "fix": "07c0336863",
+   "fix_subject": "chore: revert #10196 until Vite 4 (#10574)",
+   "fix_date": "2022-10-21",
+   "kind": "revert",
+   "ref": "f328f613cccc6dda261849f4fbf1ce6041a2682b",
+   "fix_files": [
+    "packages/vite/src/node/http.ts",
+    "packages/vite/src/node/preview.ts",
+    "packages/vite/src/node/server/index.ts",
+    "packages/vite/src/node/server/middlewares/proxy.ts",
+    "packages/vite/src/node/server/ws.ts"
+   ],
+   "ms": 496,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/http.ts",
+     "lines": [
+      97
+     ],
+     "count": 1,
+     "origin": "a198990efe",
+     "subject": "feat: vite preview command for previewing build output",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/http.ts",
+     "lines": [
+      119
+     ],
+     "count": 1,
+     "origin": "67ff257377",
+     "subject": "chore: reduce the usage of require (#8121)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/http.ts",
+     "lines": [
+      152
+     ],
+     "count": 1,
+     "origin": "179a0576b2",
+     "subject": "feat: `vite preview` port is used automatically `+1` (#4219)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/http.ts",
+     "lines": [
+      188
+     ],
+     "count": 1,
+     "origin": "e8b61bb3ca",
+     "subject": "feat: show warning on 431 response (#9324)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/preview.ts",
+     "lines": [
+      54,
+      69
+     ],
+     "count": 2,
+     "origin": "20ea999976",
+     "subject": "feat: new hook `configurePreviewServer` (#7658)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/server/index.ts",
+     "lines": [
+      185
+     ],
+     "count": 1,
+     "origin": "960b420685",
+     "subject": "feat: support using vite as a middleware",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/server/index.ts",
+     "lines": [
+      695
+     ],
+     "count": 1,
+     "origin": "8cd76bf277",
+     "subject": "chore: fix typo (#2549)",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/server/middlewares/proxy.ts",
+     "lines": [
+      33
+     ],
+     "count": 1,
+     "origin": "f7d85ae4c2",
+     "subject": "fix: respect cors and proxy options in preview command",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/server/ws.ts",
+     "lines": [
+      81
+     ],
+     "count": 1,
+     "origin": "960b420685",
+     "subject": "feat: support using vite as a middleware",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "breaking type change deferred to Vite 4, not a bug"
+  },
+  {
+   "culprit": "0b25cc1ef7",
+   "culprit_subject": "fix(css): remove `?used` hack (fixes #6421, #8245) (#8278)",
+   "fix": "a0da2f0996",
+   "fix_subject": "fix: reverts #8278",
+   "fix_date": "2022-07-03",
+   "kind": "revert",
+   "ref": "0b25cc1ef7ad344443518446ccdd54bbd8444bc9",
+   "fix_files": [
+    "packages/vite/src/node/plugins/css.ts",
+    "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+    "packages/vite/src/node/plugins/importMetaGlob.ts"
+   ],
+   "ms": 300,
+   "findings": [
+    {
+     "check": "removed-fix",
+     "path": "packages/vite/src/node/plugins/css.ts",
+     "line": 417,
+     "evidence": [
+      "cf8a48a \"fix(css): inline css module when ssr, minify issue (fix #5471) (#7807)\" (2022-05-02, fixes #5471, #7807)"
+     ],
+     "near_fix": "fix-touched-hunk"
+    },
+    {
+     "check": "removed-fix",
+     "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "line": 179,
+     "evidence": [
+      "12d0cc0 \"fix(css): preserve dynamic import css code (fix #5348) (#7746)\" (2022-05-09, fixes #5348, #7746)"
+     ],
+     "near_fix": "fix-touched-hunk"
+    },
+    {
+     "check": "removed-fix",
+     "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "line": 187,
+     "evidence": [
+      "68d76c9 \"fix: avoid mangling code from incorrect magic-string usage (#7397)\" (2022-03-21, fixes #7397)"
+     ],
+     "near_fix": "fix-touched-hunk"
+    }
+   ],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/plugins/css.ts",
+     "lines": [
+      111
+     ],
+     "count": 1,
+     "origin": "3e3c20364d",
+     "subject": "fix: do not include css string in bundle if not needed",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/plugins/css.ts",
+     "lines": [
+      409,
+      420
+     ],
+     "count": 2,
+     "origin": "45b9273d37",
+     "subject": "fix(css): include inline css module in bundle (#7591)",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/plugins/css.ts",
+     "lines": [
+      417
+     ],
+     "count": 1,
+     "origin": "cf8a48a6c8",
+     "subject": "fix(css): inline css module when ssr, minify issue (fix #5471) (#7807)",
+     "severity": 2,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "lines": [
+      151,
+      154,
+      155
+     ],
+     "count": 3,
+     "origin": "d36e10ed99",
+     "subject": "chore: change prettier version to exact (#3386)",
+     "severity": 0,
+     "refactor": true
+    },
+    {
+     "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "lines": [
+      153,
+      175,
+      176,
+      183,
+      185
+     ],
+     "count": 5,
+     "origin": "3e3c20364d",
+     "subject": "fix: do not include css string in bundle if not needed",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "lines": [
+      179,
+      186
+     ],
+     "count": 2,
+     "origin": "12d0cc0e58",
+     "subject": "fix(css): preserve dynamic import css code (fix #5348) (#7746)",
+     "severity": 2,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "lines": [
+      181
+     ],
+     "count": 1,
+     "origin": "330e0a9098",
+     "subject": "feat!: rework `import.meta.glob` (#7537)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "lines": [
+      187
+     ],
+     "count": 1,
+     "origin": "68d76c934d",
+     "subject": "fix: avoid mangling code from incorrect magic-string usage (#7397)",
+     "severity": 2,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/plugins/importMetaGlob.ts",
+     "lines": [
+      396,
+      397
+     ],
+     "count": 2,
+     "origin": "330e0a9098",
+     "subject": "feat!: rework `import.meta.glob` (#7537)",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "hit-elsewhere",
+   "note": "reverted with no stated bug; warned on css/preload lines from earlier fixes"
+  },
+  {
+   "culprit": "2363bd3e54",
+   "culprit_subject": "chore(deps): use `esno` to replace `ts-node` (#8152)",
+   "fix": "85b8b55c0d",
+   "fix_subject": "chore: revert vitejs/vite#8152 (#8161)",
+   "fix_date": "2022-05-13",
+   "kind": "revert",
+   "ref": "2363bd3e5443aad43351ac16400b5a6ab7e0ef83",
+   "fix_files": [
+    ".npmrc",
+    "package.json",
+    "packages/plugin-legacy/package.json",
+    "packages/plugin-react/package.json",
+    "packages/plugin-vue-jsx/package.json",
+    "packages/plugin-vue/package.json",
+    "packages/vite/package.json",
+    "packages/vite/scripts/patchTypes.ts",
+    "scripts/patchCJS.ts"
+   ],
+   "ms": 510,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "package.json",
+     "lines": [
+      31,
+      32
+     ],
+     "count": 2,
+     "origin": "fe8ef39eb3",
+     "subject": "workflow: separate version bumping and publishing on release (#6879)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "package.json",
+     "lines": [
+      82
+     ],
+     "count": 1,
+     "origin": "aeb5b7436d",
+     "subject": "chore: bump minors and rebuild lock (#8074)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "package.json",
+     "lines": [
+      92
+     ],
+     "count": 1,
+     "origin": "eb9b374e0f",
+     "subject": "workflow: switch to simple-git-hooks (#6219)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/plugin-legacy/package.json",
+     "lines": [
+      22
+     ],
+     "count": 1,
+     "origin": "638b168628",
+     "subject": "chore: use `unbuild` to bundle plugins (#8139)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/plugin-react/package.json",
+     "lines": [
+      26
+     ],
+     "count": 1,
+     "origin": "638b168628",
+     "subject": "chore: use `unbuild` to bundle plugins (#8139)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/plugin-vue-jsx/package.json",
+     "lines": [
+      22
+     ],
+     "count": 1,
+     "origin": "638b168628",
+     "subject": "chore: use `unbuild` to bundle plugins (#8139)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/plugin-vue/package.json",
+     "lines": [
+      22
+     ],
+     "count": 1,
+     "origin": "638b168628",
+     "subject": "chore: use `unbuild` to bundle plugins (#8139)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/package.json",
+     "lines": [
+      37
+     ],
+     "count": 1,
+     "origin": "15b6f1ba82",
+     "subject": "chore: convert scripts to TS (#6160)",
+     "severity": 0,
+     "refactor": true
+    },
+    {
+     "path": "packages/vite/scripts/patchTypes.ts",
+     "lines": [
+      9,
+      10
+     ],
+     "count": 2,
+     "origin": "15b6f1ba82",
+     "subject": "chore: convert scripts to TS (#6160)",
+     "severity": 0,
+     "refactor": true
+    },
+    {
+     "path": "scripts/patchCJS.ts",
+     "lines": [
+      43,
+      52,
+      56
+     ],
+     "count": 3,
+     "origin": "638b168628",
+     "subject": "chore: use `unbuild` to bundle plugins (#8139)",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "dev tooling swap reverted, no bug stated"
+  },
+  {
+   "culprit": "2b70003f47",
+   "culprit_subject": "fix: don't replace NODE_ENV in vite:client-inject (#6935)",
+   "fix": "b8218b068c",
+   "fix_subject": "fix: revert #6935, bypass replacing process.env.NODE_ENV in ssr (#6970)",
+   "fix_date": "2022-02-18",
+   "kind": "revert",
+   "ref": "2b70003f4758114c50269a260aac3516a32b16b5",
+   "fix_files": [
+    "packages/vite/src/node/plugins/clientInjections.ts"
+   ],
+   "ms": 187,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/plugins/clientInjections.ts",
+     "lines": [
+      46
+     ],
+     "count": 1,
+     "origin": "059070e10a",
+     "subject": "refactor: make define option perform direct replacement instead",
+     "severity": 0,
+     "refactor": true
+    },
+    {
+     "path": "packages/vite/src/node/plugins/clientInjections.ts",
+     "lines": [
+      52,
+      54,
+      55,
+      56
+     ],
+     "count": 4,
+     "origin": "8ad7ecd102",
+     "subject": "fix: do not shim process with actual object",
+     "severity": 1,
+     "refactor": false
+    }
+   ],
+   "bug": true,
+   "verdict": "miss-gap",
+   "note": "classification: rewrote the process.env lines from 'fix: do not shim process with actual object' (sev 1, conventional fix: with no defect word); NODE_ENV in SSR broke (#6970)"
+  },
+  {
+   "culprit": "000ba2e00b",
+   "culprit_subject": "fix: strip query when resolving entry (#6233)",
+   "fix": "a0126441a5",
+   "fix_subject": "fix: revert #6233, strip query when resolving entry (fix #6797)",
+   "fix_date": "2022-02-07",
+   "kind": "revert",
+   "ref": "000ba2e00b14e6c595febfa6dcae862e2d341823",
+   "fix_files": [
+    "packages/playground/vue/ExternalStyleCss.vue",
+    "packages/playground/vue/Main.vue",
+    "packages/playground/vue/package.json",
+    "packages/vite/src/node/plugins/resolve.ts"
+   ],
+   "ms": 114,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/playground/vue/package.json",
+     "lines": [
+      21
+     ],
+     "count": 1,
+     "origin": "09e2a5f16f",
+     "subject": "chore(deps): update non critical deps (#5569)",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": true,
+   "verdict": "miss-outside",
+   "note": "CSS import regression #6797; the culprit's changed line came from a deps chore, the bug was in new query-stripping code"
+  },
+  {
+   "culprit": "7541a8d570",
+   "culprit_subject": "fix: only run build-html plugin on bundler inputs (fix #4067) (#5342)",
+   "fix": "59f8a639bc",
+   "fix_subject": "fix: revert #5342, only run build-html plugin on bundler inputs (#6715)",
+   "fix_date": "2022-02-02",
+   "kind": "revert",
+   "ref": "7541a8d570d9bbf0ab0cd4264cae985dddaf3189",
+   "fix_files": [
+    "packages/playground/html/importAsString.html",
+    "packages/playground/html/main.js",
+    "packages/playground/html/vite.config.js",
+    "packages/vite/src/node/plugins/html.ts"
+   ],
+   "ms": 102,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/plugins/html.ts",
+     "lines": [
+      221
+     ],
+     "count": 1,
+     "origin": "3517827ed9",
+     "subject": "feat: basic build",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": true,
+   "verdict": "miss-outside",
+   "note": "broke storybook-builder-vite builds (#6715); the changed line came from 'feat: basic build'"
+  },
+  {
+   "culprit": "49da986196",
+   "culprit_subject": "fix: seperate source and dep for dymamic import after build (#6251)",
+   "fix": "83ad7bf0fc",
+   "fix_subject": " fix: revert #6251 (#6290)",
+   "fix_date": "2021-12-28",
+   "kind": "revert",
+   "ref": "49da98619692779df58673b9cc6004dd824a6f15",
+   "fix_files": [
+    "packages/vite/src/node/build.ts"
+   ],
+   "ms": 130,
+   "findings": [
+    {
+     "check": "removed-fix",
+     "path": "packages/vite/src/node/build.ts",
+     "line": 652,
+     "evidence": [
+      "3d55e83 \"fix: do not move css modules to vendor chunk\" (2021-01-25, fixes #1703)"
+     ],
+     "near_fix": "fix-touched-hunk"
+    }
+   ],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/build.ts",
+     "lines": [
+      651
+     ],
+     "count": 1,
+     "origin": "0bed9c44b2",
+     "subject": "perf(build): improve performance of default vendor chunk splitting (#1690)",
+     "severity": 0,
+     "refactor": true
+    },
+    {
+     "path": "packages/vite/src/node/build.ts",
+     "lines": [
+      652
+     ],
+     "count": 1,
+     "origin": "3d55e8304e",
+     "subject": "fix: do not move css modules to vendor chunk",
+     "severity": 2,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/build.ts",
+     "lines": [
+      653
+     ],
+     "count": 1,
+     "origin": "949b818431",
+     "subject": "fix(build): vendor chunk strategy uses static imports, fix #2672 (#2934)",
+     "severity": 1,
+     "refactor": false
+    }
+   ],
+   "bug": true,
+   "verdict": "hit-on-target",
+   "note": "warned on the vendor-chunk line from fix 3d55e83 ('do not move css modules to vendor chunk'); the culprit's vendor-chunk change produced a huge async-vendor chunk (#6289) and the revert restored those lines"
+  },
+  {
+   "culprit": "49618c17f3",
+   "culprit_subject": "feat(plugin-vue): define __VUE_SSR__ flag",
+   "fix": "3e2c1bf74b",
+   "fix_subject": "Revert \"feat(plugin-vue): define __VUE_SSR__ flag\"",
+   "fix_date": "2021-09-23",
+   "kind": "revert",
+   "ref": "49618c17f38ee54ea17b4b04d58eb5fbf3e532fe",
+   "fix_files": [
+    "packages/plugin-vue/src/index.ts"
+   ],
+   "ms": 0,
+   "findings": [],
+   "removed_origins": [],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "feature reverted, no bug stated"
+  },
+  {
+   "culprit": "1f068fcec3",
+   "culprit_subject": "fix(plugin-legacy): skip in SSR build (#4536)",
+   "fix": "fdc3212474",
+   "fix_subject": "fix(plugin-legacy): fix regression introduced in #4536 (#4861)",
+   "fix_date": "2021-09-07",
+   "kind": "regression-pr",
+   "ref": "#4536",
+   "fix_files": [
+    "packages/playground/legacy/entry-server.js",
+    "packages/plugin-legacy/index.js"
+   ],
+   "ms": 135,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/plugin-legacy/index.js",
+     "lines": [
+      100
+     ],
+     "count": 1,
+     "origin": "8fb2511a02",
+     "subject": "fix(plugin-legacy): throw error when using esbuild minify with legacy plugin",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "packages/plugin-legacy/index.js",
+     "lines": [
+      173
+     ],
+     "count": 1,
+     "origin": "8c34870040",
+     "subject": "feat(plugin-legacy): @vitejs/plugin-legacy",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": true,
+   "verdict": "miss-outside",
+   "note": "SSR skip broke import.meta.env.LEGACY in SSR builds (#4861); bug in the new SSR checks"
+  },
+  {
+   "culprit": "6017ddbc0f",
+   "culprit_subject": "chore(deps): update dependency slash to v4 (#4118)",
+   "fix": "9b4fe1fa68",
+   "fix_subject": "fix: revert update dependency slash to v4 (#4118) (#4519)",
+   "fix_date": "2021-08-05",
+   "kind": "revert",
+   "ref": "6017ddbc0fdeacdfd7251adb9ff4e282b39ccd5c",
+   "fix_files": [
+    "packages/plugin-vue/package.json"
+   ],
+   "ms": 76,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/plugin-vue/package.json",
+     "lines": [
+      41
+     ],
+     "count": 1,
+     "origin": "596d71d79d",
+     "subject": "wip: optimize vue relative asset reference + handle out of root assets",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": true,
+   "verdict": "miss-outside",
+   "note": "slash v4 is ESM-only and broke plugin-vue (#4519); dependency bump"
+  },
+  {
+   "culprit": "1451b78e7b",
+   "culprit_subject": "fix: chunks are analysed multiple times (#2541)",
+   "fix": "f4e7918d07",
+   "fix_subject": "fix: revert #2541, fix #3084 #3101 (#3144)",
+   "fix_date": "2021-04-25",
+   "kind": "revert",
+   "ref": "1451b78e7b1a34b89e2768315832087c686fb5aa",
+   "fix_files": [
+    "packages/vite/src/node/plugins/importAnalysisBuild.ts"
+   ],
+   "ms": 47,
+   "findings": [],
+   "removed_origins": [],
+   "bug": true,
+   "verdict": "miss-outside",
+   "note": "broke class/style output (#3084, #3101); the culprit was a pure addition"
+  },
+  {
+   "culprit": "ee7eb829e1",
+   "culprit_subject": "test: Prevent regressions in static file serving of files outside the root (#2358)",
+   "fix": "e472d29aaf",
+   "fix_subject": "test: revert Prevent regressions in static file serving of files outside the root (#2358) (#3015)",
+   "fix_date": "2021-04-16",
+   "kind": "revert",
+   "ref": "ee7eb829e1ee265afb5011b57bff89d39d6b99af",
+   "fix_files": [
+    "packages/playground/assets/index.html",
+    "packages/playground/assets/vite.config.js"
+   ],
+   "ms": 1,
+   "findings": [],
+   "removed_origins": [],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "test revert"
+  },
+  {
+   "culprit": "6fe72f0154",
+   "culprit_subject": "chore: remove unused logic",
+   "fix": "6b154f0df3",
+   "fix_subject": "Revert \"chore: remove unused logic\"",
+   "fix_date": "2021-01-28",
+   "kind": "revert",
+   "ref": "6fe72f015483ec8690d99dd31447de33cddee4ab",
+   "fix_files": [
+    "packages/vite/src/node/optimizer/registerMissing.ts",
+    "packages/vite/src/node/server/index.ts"
+   ],
+   "ms": 118,
+   "findings": [
+    {
+     "check": "removed-fix",
+     "path": "packages/vite/src/node/optimizer/registerMissing.ts",
+     "line": 14,
+     "evidence": [
+      "b2110af \"fix(optimizer): fix optimizer updates on new dep discovery\" (2021-01-27, fixes #1755)"
+     ],
+     "near_fix": "fix-touched-hunk"
+    },
+    {
+     "check": "removed-fix",
+     "path": "packages/vite/src/node/server/index.ts",
+     "line": 252,
+     "evidence": [
+      "b2110af \"fix(optimizer): fix optimizer updates on new dep discovery\" (2021-01-27, fixes #1755)"
+     ],
+     "near_fix": "fix-touched-hunk"
+    }
+   ],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/optimizer/registerMissing.ts",
+     "lines": [
+      14,
+      67,
+      68,
+      86,
+      87
+     ],
+     "count": 5,
+     "origin": "b2110af045",
+     "subject": "fix(optimizer): fix optimizer updates on new dep discovery",
+     "severity": 2,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/server/index.ts",
+     "lines": [
+      252,
+      326
+     ],
+     "count": 2,
+     "origin": "b2110af045",
+     "subject": "fix(optimizer): fix optimizer updates on new dep discovery",
+     "severity": 2,
+     "refactor": false
+    },
+    {
+     "path": "packages/vite/src/node/server/index.ts",
+     "lines": [
+      325
+     ],
+     "count": 1,
+     "origin": "470b4e4a8c",
+     "subject": "feat: auto re-run dep optimization on discovery of new imports",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "hit-elsewhere",
+   "note": "'remove unused logic' reverted with no stated bug; warned on the lines it removed"
+  },
+  {
+   "culprit": "1629c54615",
+   "culprit_subject": "feat: allow browser new window view source (#1496)",
+   "fix": "64fde3883e",
+   "fix_subject": "fix: Revert \"feat: allow browser new window view source (#1496)\"",
+   "fix_date": "2021-01-12",
+   "kind": "revert",
+   "ref": "1629c546158253f155afecb55846771013f90ec0",
+   "fix_files": [
+    "packages/vite/src/node/server/middlewares/transform.ts"
+   ],
+   "ms": 56,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "packages/vite/src/node/server/middlewares/transform.ts",
+     "lines": [
+      42
+     ],
+     "count": 1,
+     "origin": "a7a5c5bbd9",
+     "subject": "fix: do not attempt to transform html requests",
+     "severity": 1,
+     "refactor": false
+    }
+   ],
+   "bug": true,
+   "verdict": "miss-gap",
+   "note": "classification: changed the html-request condition from 'fix: do not attempt to transform html requests' (sev 1, conventional fix: with no defect word); URLs failed to load (#1507)"
+  },
+  {
+   "culprit": "7cc4bb7d89",
+   "culprit_subject": "types: worker types",
+   "fix": "806ef96970",
+   "fix_subject": "Revert \"types: worker types\" (#1295)",
+   "fix_date": "2021-01-02",
+   "kind": "revert",
+   "ref": "7cc4bb7d8966d2787f6f3cb6a0681574e8386ea4",
+   "fix_files": [
+    "packages/vite/types/fileTypes.d.ts"
+   ],
+   "ms": 1,
+   "findings": [],
+   "removed_origins": [],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "type change reverted, no bug stated"
+  },
+  {
+   "culprit": "ef2d28739d",
+   "culprit_subject": "refactor: resolve relative path request inside unoptimized package wh\u2026 (#867)",
+   "fix": "ec8f46dd09",
+   "fix_subject": "Revert \"refactor: resolve relative path request inside unoptimized package wh\u2026 (#867)\"",
+   "fix_date": "2020-10-26",
+   "kind": "revert",
+   "ref": "ef2d28739d9ddac1c0052fbd53c064dfcc79734c",
+   "fix_files": [
+    "src/node/resolver.ts",
+    "src/node/server/serverPluginModuleResolve.ts",
+    "src/node/utils/pathUtils.ts"
+   ],
+   "ms": 144,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "src/node/resolver.ts",
+     "lines": [
+      6,
+      9,
+      10,
+      227,
+      228
+     ],
+     "count": 31,
+     "origin": "ec698ff671",
+     "subject": "fix: module rewrite in unoptimized dep (#344)",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "src/node/resolver.ts",
+     "lines": [
+      246
+     ],
+     "count": 1,
+     "origin": "25852fa8f7",
+     "subject": "feat: allow user to configure known named exports (#206)",
+     "severity": 0,
+     "refactor": false
+    },
+    {
+     "path": "src/node/resolver.ts",
+     "lines": [
+      260
+     ],
+     "count": 1,
+     "origin": "74819fbd73",
+     "subject": "fix: fix test",
+     "severity": 1,
+     "refactor": false
+    },
+    {
+     "path": "src/node/utils/pathUtils.ts",
+     "lines": [
+      76,
+      77,
+      78,
+      80,
+      81
+     ],
+     "count": 7,
+     "origin": "ec698ff671",
+     "subject": "fix: module rewrite in unoptimized dep (#344)",
+     "severity": 1,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "refactor reverted, no bug stated"
+  },
+  {
+   "culprit": "a0d857ecdf",
+   "culprit_subject": "feat: enable `transformMixedEsModules` in rollup commonjs plugin",
+   "fix": "9cd3706b19",
+   "fix_subject": "Revert \"feat: enable `transformMixedEsModules` in rollup commonjs plugin\"",
+   "fix_date": "2020-07-30",
+   "kind": "revert",
+   "ref": "a0d857ecdff30e1f36e448f9c26b379a60ac779b",
+   "fix_files": [
+    "src/node/build/index.ts"
+   ],
+   "ms": 60,
+   "findings": [],
+   "removed_origins": [
+    {
+     "path": "src/node/build/index.ts",
+     "lines": [
+      173
+     ],
+     "count": 1,
+     "origin": "2f071b3861",
+     "subject": "feat: improve commonjs dependency handling",
+     "severity": 0,
+     "refactor": false
+    }
+   ],
+   "bug": false,
+   "verdict": "miss-outside",
+   "note": "feature reverted, no bug stated"
+  }
+ ]
+}

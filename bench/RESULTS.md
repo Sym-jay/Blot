@@ -282,6 +282,35 @@ budget of 2, a requests commit would show two noise warnings and hide its one us
 precision gain is only noise from a few huge commits being cut. Not kept. If anything, long lists
 could be collapsed in the output ("+4 more") without dropping a warning.
 
+## A sixth repo: Vite, untuned (measured 2026-12-09)
+
+Every rule above was tuned on the same five repos, and none of them writes conventional commits
+(`fix(scope): …`, `feat: …`), the most common style on GitHub. So vitejs/vite was added with no rule
+change: the last 500 commits at `e6dcf986d`, every warning labelled with the same rules, and the
+regression pairs collected and judged the same way.
+
+| | Vite | Five tuned repos |
+|---|---|---|
+| Warnings / 10 commits | 0.62 (25 of 497 commits, 5.0%) | 0.08–1.43 |
+| Precision | 14/31 (45%) | 70/117 (60%) |
+| Recall on target | 1/10 real bugs (1/4 within model) | 12/71 (12/27) |
+
+**Six repos together: precision 84/148 (56.8%), recall 13/81 on target (13/31, 42%, within model).**
+
+The 17 noise warnings are the familiar kinds, not something new: code moved into a helper or within
+the file (5), equivalent rewrites and renames (`find` → `some`, `[].every()`, a lexer API rename;
+5), Vite's `playground/` e2e fixtures, which the test-path patterns don't cover (3), deleting dead
+code (1), dropping a normalization everywhere (1), a generic re-added line (1), and one `feat(...)`
+commit that says "fix #21973" in its subject (1).
+
+**Conventional commits: precision is fine, recall shows a gap.** `fix:` subjects classify sensibly:
+the useful warnings all cite them, and only one noise warning came from the commit style. But all
+three in-model misses are the same case: a real fix written as `fix: <description>` with no defect
+word ("do not shim process with actual object", "do not attempt to transform html requests", "dev mode
+reduce unnecessary restart") is severity 1, so changing its lines doesn't warn. In a conventional-commit
+repo `fix:` is itself the author's statement that this was a bug. Treating it like `[Bugfix]` (#56)
+is the obvious next experiment, measured on all six repos, since it will also add warnings.
+
 ## Recall: real regressions (measured 2026-11-25)
 
 Precision asks "when Blot warns, is it worth reading?". Recall asks the other half: **of the commits
