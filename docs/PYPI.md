@@ -31,6 +31,6 @@ read-only tools, `load_bearing_lines` (like `blot map`) and `explain_lines` (lik
 can look at a file's fixes before deciding what to change. `blot install-mcp` registers it in `.mcp.json`
 for Claude Code; `--local` registers it just for you.
 
-> **Status:** pre-alpha. All three checks work. Replayed on 500 recent commits each of Flask, requests, Express, Django and React, Blot warns on 0.6–9.5% of commits, and about half of its warnings (labelled by hand) are worth a reviewer's time; see the bench results on GitHub. Please report false alarms.
+> **Status:** alpha. Replayed on 500 recent commits each of Flask, requests, Express, Django, React and Vite, Blot warns on 0.6–11% of commits, and 57% of its warnings (labelled by hand) are worth a reviewer's time; see the bench results on GitHub. Please report false alarms.
 
 Meet Sora the slime, read the docs, or contribute on GitHub: https://github.com/Sym-jay/Blot

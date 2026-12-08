@@ -22,15 +22,15 @@ It runs locally, needs no account or AI, and stays quiet unless the history give
 
 *A real run on Flask. Plain `git blame` points to a 2023 commit that only moved this line; Blot traces past it to the 2020 fix that explains it. (Regenerate with `python assets/demo/make_demo.py`.)*
 
-> **Status:** alpha. The checks, `why`, `map`, the agent guard and the MCP server all work and are tested live; a check takes about 500 ms on Flask. Measured on the last 500 commits of Flask, requests, Express, Django and React, it warns on 0.6–11% of commits, and 70 of its 117 warnings (60%, each labelled by hand) were worth a reviewer's time. Numbers and method: [bench/RESULTS.md](bench/RESULTS.md).
+> **Status:** alpha. The checks, `why`, `map`, the agent guard and the MCP server all work and are tested live; a check takes about 500 ms on Flask. Measured on the last 500 commits of Flask, requests, Express, Django, React and Vite, it warns on 0.6–11% of commits, and 84 of its 148 warnings (57%, each labelled by hand) were worth a reviewer's time. Numbers and method: [bench/RESULTS.md](bench/RESULTS.md).
 
 ## What Blot catches, and what it doesn't
 
 Blot catches one kind of regression well: **a change that undoes or breaks an earlier bug fix**. Replayed
-on 71 real regressions from the same five repos (commits that a later fix or revert named as the culprit),
-it warned on the right code before 11 of them were committed. Most regressions are a different kind:
-a bug in brand-new code, or in code that never came from a fix. Blot can't see those, so it caught 11 of the
-25 regressions of its kind (44%), and 15% of all of them.
+on 81 real regressions from the same six repos (commits that a later fix or revert named as the culprit),
+it warned on the right code before 13 of them were committed. Most regressions are a different kind:
+a bug in brand-new code, or in code that never came from a fix. Blot can't see those, so it caught 13 of the
+31 regressions of its kind (42%), and 16% of all of them.
 
 So treat Blot as a reviewer who remembers your project's bug history, not as a bug finder. It stays
 quiet about most changes, and when it speaks, it tells you which earlier fix to check. Details:

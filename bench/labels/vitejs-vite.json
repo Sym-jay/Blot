@@ -1,0 +1,316 @@
+{
+ "repo": "C:\\Users\\N Jayasankar\\AppData\\Local/Temp/wl/rp/vite",
+ "head": "e6dcf986d63006cf31fdaa3dc31fdfa4237f11b6",
+ "labels": [
+  {
+   "sha": "17f7b2f19",
+   "subject": "fix: handle shebang ending with uncommon line terminators (#23038)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+   "line": 573,
+   "cited": "aff54e1",
+   "verdict": "useful",
+   "reason": "changes how the __vite__mapDeps code is placed after a hashbang, the line fix #15732 added"
+  },
+  {
+   "sha": "c2155fe4d",
+   "subject": "test(bundled-dev): enable sourcemap playgrounds (#23080)",
+   "check": "removed-fix",
+   "path": "playground/js-sourcemap/index.html",
+   "line": 12,
+   "cited": "f8c6a34",
+   "verdict": "noise",
+   "reason": "removes a test playground entry (Vite's e2e fixtures), not fix code"
+  },
+  {
+   "sha": "c2155fe4d",
+   "subject": "test(bundled-dev): enable sourcemap playgrounds (#23080)",
+   "check": "removed-fix",
+   "path": "playground/js-sourcemap/vite.config.js",
+   "line": 12,
+   "cited": "f8c6a34",
+   "verdict": "noise",
+   "reason": "removes the test playground plugin for that fix's e2e case, not fix code"
+  },
+  {
+   "sha": "d9b10a98d",
+   "subject": "fix(module-runner): exclude completed modules from in-flight cycle detection (fix #22999) (#23009)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/module-runner/runner.ts",
+   "line": 154,
+   "cited": "f5a22e6",
+   "verdict": "useful",
+   "reason": "reorders the in-flight cycle check from fix #22369; the change itself fixes a bug in it"
+  },
+  {
+   "sha": "9db0b61d4",
+   "subject": "fix(ssr): rewrite computed key of destructing parameter (#23307)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/ssr/ssrTransform.ts",
+   "line": 606,
+   "cited": "24c866f",
+   "verdict": "useful",
+   "reason": "replaces the destructuring-parameter walker from fix #2417 with handlePattern"
+  },
+  {
+   "sha": "67a680767",
+   "subject": "refactor: remove HmrUrl concept (#23172)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/server/hmr.ts",
+   "line": 722,
+   "cited": "d4ee5e8",
+   "verdict": "noise",
+   "reason": "refactor drops HMR URL normalization everywhere; the circular-invalidate check is kept"
+  },
+  {
+   "sha": "e38f29ee4",
+   "subject": "feat: use `import.meta.ROLLDOWN_FILE_URL_*` for other plugins (#22894)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/worker.ts",
+   "line": 727,
+   "cited": "6d95225",
+   "verdict": "useful",
+   "reason": "rewrites the worker asset URL rewriting that the fix made output-format aware"
+  },
+  {
+   "sha": "f40efefbb",
+   "subject": "refactor: delete unused `esbuildPlugin` (#23381)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/esbuild.ts",
+   "line": 293,
+   "cited": "e6f3b02",
+   "verdict": "noise",
+   "reason": "deletes an unused plugin; the fix's code was already dead"
+  },
+  {
+   "sha": "64e0a215c",
+   "subject": "fix(build): preload CSS correctly when `renderBuiltUrl` returns URLs with queries (#23611)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+   "line": 175,
+   "cited": "65f97bd",
+   "verdict": "useful",
+   "reason": "changes the already-preloaded link check from fix #9967 (URL objects, CSS detection)"
+  },
+  {
+   "sha": "89574f6d9",
+   "subject": "perf: avoid encoding intermediate source maps (#23461)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/ssr/ssrTransform.ts",
+   "line": 421,
+   "cited": "aff4544",
+   "verdict": "noise",
+   "reason": "variable renamed (map -> nextMap); the fix's sourcesContent line is kept"
+  },
+  {
+   "sha": "24bd3316f",
+   "subject": "fix(worker): align worker urls in client and server when using terser (#23614)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/terser.ts",
+   "line": 90,
+   "cited": "ab5dafa",
+   "verdict": "noise",
+   "reason": "cited commit is a feature (feat(legacy)); change only hoists config.build.minify into a variable"
+  },
+  {
+   "sha": "7dafd8e56",
+   "subject": "fix(html): filename passed to transformIndexHtml should not include queries (#23653)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/server/middlewares/indexHtml.ts",
+   "line": 109,
+   "cited": "49d294d",
+   "verdict": "useful",
+   "reason": "changes how the html filename handles queries, the problem fix #1526 addressed"
+  },
+  {
+   "sha": "182f5b2a6",
+   "subject": "refactor(bundled-dev): import CSS HMR helpers from `/@vite/client` (#23674)",
+   "check": "readded-bug",
+   "path": "packages/vite/src/node/plugins/css.ts",
+   "line": 627,
+   "cited": "54a941a",
+   "verdict": "noise",
+   "reason": "re-added line is the generic CSS HMR import template, unrelated to the html-proxy fix"
+  },
+  {
+   "sha": "b28db28e9",
+   "subject": "fix(server): match static aliases on path boundaries (#23643)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/server/middlewares/static.ts",
+   "line": 161,
+   "cited": "28cffc9",
+   "verdict": "useful",
+   "reason": "replaces the pathname alias loop from fix #9148 with a new helper that changes matching"
+  },
+  {
+   "sha": "5b7393588",
+   "subject": "chore: migrate to Oxlint (#23746)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/utils.ts",
+   "line": 908,
+   "cited": "103dec9",
+   "verdict": "noise",
+   "reason": "equivalent simplification: [].every() is already true for an empty list"
+  },
+  {
+   "sha": "446954c69",
+   "subject": "refactor(dev): share ModuleURL and BrowserURL conversions (#23790)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/client/client.ts",
+   "line": 165,
+   "cited": "86bf776",
+   "verdict": "noise",
+   "reason": "URL building moved into a helper; the fix's explicitImportRequired query is kept"
+  },
+  {
+   "sha": "611668983",
+   "subject": "refactor(dev): separate import resolution from URL conversion (#23791)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/importAnalysis.ts",
+   "line": 417,
+   "cited": "446fe83",
+   "verdict": "noise",
+   "reason": "rename url -> moduleUrl in lines the fix moved"
+  },
+  {
+   "sha": "611668983",
+   "subject": "refactor(dev): separate import resolution from URL conversion (#23791)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/importAnalysis.ts",
+   "line": 594,
+   "cited": "bbda31e",
+   "verdict": "noise",
+   "reason": "resolution moved into a new resolveImport helper; the fix's decoded specifier is still used"
+  },
+  {
+   "sha": "611668983",
+   "subject": "refactor(dev): separate import resolution from URL conversion (#23791)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/importAnalysis.ts",
+   "line": 842,
+   "cited": "db4ba56",
+   "verdict": "useful",
+   "reason": "rewrites how addWatchFile imports are registered, which fix db4ba56 added"
+  },
+  {
+   "sha": "611668983",
+   "subject": "refactor(dev): separate import resolution from URL conversion (#23791)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/importAnalysis.ts",
+   "line": 845,
+   "cited": "8bed1de",
+   "verdict": "useful",
+   "reason": "drops stripBase from the addWatchFile path that fix #19792 added for a non-root base"
+  },
+  {
+   "sha": "6a0278055",
+   "subject": "perf(ssr): extract inline source maps without a regexp (#23775)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/module-runner/evaluatedModules.ts",
+   "line": 113,
+   "cited": "2770478",
+   "verdict": "useful",
+   "reason": "replaces the last-occurrence source map lookup from fix #20554 with a new helper"
+  },
+  {
+   "sha": "a711f1c63",
+   "subject": "fix(ssr): convert external require against built-in modules to import for `ssr.target=webworker` (#23759)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/build.ts",
+   "line": 715,
+   "cited": "364c227",
+   "verdict": "useful",
+   "reason": "removes the esmExternalRequirePlugin that fix #21969 added, replacing its mechanism"
+  },
+  {
+   "sha": "ac67ede77",
+   "subject": "test: move the dynamic-import cases of optimize-deps to dynamic-import (#23877)",
+   "check": "removed-fix",
+   "path": "playground/optimize-deps/index.html",
+   "line": 22,
+   "cited": "4b6ebc3",
+   "verdict": "noise",
+   "reason": "test playground cases moved to another playground"
+  },
+  {
+   "sha": "785b0add3",
+   "subject": "chore(deps): update dependency es-module-lexer to v3 (#23603)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/importAnalysis.ts",
+   "line": 514,
+   "cited": "bbda31e",
+   "verdict": "noise",
+   "reason": "es-module-lexer v3 API rename; the fix's decoded specifier is kept"
+  },
+  {
+   "sha": "c110663fa",
+   "subject": "feat(css): support subpath imports in CSS `url()` (#23869)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/css.ts",
+   "line": 446,
+   "cited": "d906d3f",
+   "verdict": "useful",
+   "reason": "changes the url#fragment split that fix #17690 added"
+  },
+  {
+   "sha": "ef30399e7",
+   "subject": "feat: register references in HTML to safe modules (#23169)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/server/middlewares/indexHtml.ts",
+   "line": 138,
+   "cited": "00d8c9b",
+   "verdict": "noise",
+   "reason": "processNodeUrl moved within the file; the fix's lastHMRTimestamp query is kept"
+  },
+  {
+   "sha": "ef30399e7",
+   "subject": "feat: register references in HTML to safe modules (#23169)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/server/middlewares/static.ts",
+   "line": 166,
+   "cited": "28cffc9",
+   "verdict": "noise",
+   "reason": "static alias resolution moved into a helper"
+  },
+  {
+   "sha": "ef30399e7",
+   "subject": "feat: register references in HTML to safe modules (#23169)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/server/middlewares/transform.ts",
+   "line": 231,
+   "cited": "0356c3c",
+   "verdict": "noise",
+   "reason": "transform-request condition moved into a helper; the fix's removed accept check stays removed"
+  },
+  {
+   "sha": "76f9618ef",
+   "subject": "fix(css): match pure css chunk imports by relative path (#24105)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/css.ts",
+   "line": 1382,
+   "cited": "72f6a52",
+   "verdict": "useful",
+   "reason": "rewrites the empty CSS chunk regex that fix #14515 made safe for chained requires"
+  },
+  {
+   "sha": "dbce0c671",
+   "subject": "perf(build): shift source maps for preload rewrites instead of re-tracing them (#24049)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+   "line": 850,
+   "cited": "aff54e1",
+   "verdict": "useful",
+   "reason": "merges the hashbang branches of the __vite__mapDeps injection from fix #15732"
+  },
+  {
+   "sha": "f6c7ba428",
+   "subject": "refactor(utils): replace find with some (#24220)",
+   "check": "removed-fix",
+   "path": "packages/vite/src/node/utils.ts",
+   "line": 970,
+   "cited": "103dec9",
+   "verdict": "noise",
+   "reason": "equivalent rewrite (find === undefined -> !some)"
+  }
+ ]
+}
