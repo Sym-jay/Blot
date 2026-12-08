@@ -195,7 +195,7 @@ jobs:
   blot:
     runs-on: ubuntu-latest
     steps:
-      - uses: Sym-jay/Blot@v0.7.3
+      - uses: Sym-jay/Blot@v0.8.0
 ```
 
 The action checks out the pull request with its full history, installs Blot, runs `blot index` and
