@@ -311,6 +311,26 @@ reduce unnecessary restart") is severity 1, so changing its lines doesn't warn. 
 repo `fix:` is itself the author's statement that this was a bug. Treating it like `[Bugfix]` (#56)
 is the obvious next experiment, measured on all six repos, since it will also add warnings.
 
+### Tried and dropped: conventional `fix:` as a bug-fix marker (2026-12-10)
+
+The experiment above: `fix:` / `fix(scope):` made a commit severity 2 unless its description or scope
+was routine (`fix(docs):`, typos), and other conventional types (`feat:`, `perf:`, `chore:`) stopped
+counting as fixes even when they said "fix #N". Measured on Vite first, because it's the only repo
+with conventional commits:
+
+| Vite | Now | With the rule |
+|---|---|---|
+| Warnings | 31 | **270** (240 new) |
+| Warnings / 10 commits | 0.62 | **5.43**; 24% of commits would warn |
+| Real bugs warned | 1/10 | 4/10 (the three misses above, not yet judged on target) |
+
+It caught exactly the three misses it was aimed at, but in a conventional-commit repo almost every
+commit is `fix:` or `feat:`, so the type stops telling fixes apart: every line any `fix:` touched
+becomes load-bearing. The warning rate is 9x over the ≤ 1 / 10 target, which no precision could
+redeem, so the 240 new warnings weren't labelled and the other five repos weren't re-run. Not kept.
+A narrower signal would be needed: for example `fix:` plus a linked issue labelled as a bug
+(`--github` already does that part).
+
 ## Recall: real regressions (measured 2026-11-25)
 
 Precision asks "when Blot warns, is it worth reading?". Recall asks the other half: **of the commits
