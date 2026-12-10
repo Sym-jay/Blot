@@ -79,8 +79,10 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - Precision (2026-12-09, six repos): 84/148 useful (56.8%); the five tuned repos 70/117 (59.8%), Vite
   14/31 (45%, untuned). Django 1.43 / 10 commits (over the ≤ 1 target), others ≤ 0.62. Recall 13/81 on
   target (13/31 within model). Vite clone: `wl\rp\vite` at e6dcf986d (conventional commits).
-- Lead (2026-12-09): all 3 Vite in-model misses are `fix: <description>` commits with no defect word
-  (sev 1). Next experiment: treat conventional `fix:`/`fix(scope):` like `[Bugfix]`, measured on all six.
+- All 3 Vite in-model misses are `fix: <description>` commits with no defect word (sev 1).
+- Tried and dropped (2026-12-10): conventional `fix:` as a sev-2 marker. Vite warnings 31 → 270
+  (0.62 → 5.43 / 10 commits), recall 1 → 4 of 10. Nearly every Vite commit is `fix:`/`feat:`, so the
+  type doesn't discriminate. Don't retry without a narrower signal (e.g. a bug-labelled issue).
 - #58 (Sandro850): the refactor hop follows Black's trailing commas via a verified AST fallback
   (`RefactorOrigins.find_comma`); simpler index-only versions misattributed identical calls.
 - #61 (2026-12-04): `parse_unified_diff` follows `@@` hunk counts, so `-- `/`++ ` source rows aren't
