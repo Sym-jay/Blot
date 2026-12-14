@@ -291,11 +291,11 @@ regression pairs collected and judged the same way.
 
 | | Vite | Five tuned repos |
 |---|---|---|
-| Warnings / 10 commits | 0.62 (25 of 497 commits, 5.0%) | 0.08–1.43 |
-| Precision | 14/31 (45%) | 70/117 (60%) |
+| Warnings / 10 commits | 0.62 (25 of 497 commits, 5.0%); 0.56 after `playground/` below | 0.08–1.43 |
+| Precision | 14/31 (45%); 14/28 (50%) after `playground/` | 70/117 (60%) |
 | Recall on target | 1/10 real bugs (1/4 within model) | 12/71 (12/27) |
 
-**Six repos together: precision 84/148 (56.8%), recall 13/81 on target (13/31, 42%, within model).**
+**Six repos together: precision 84/148 (56.8%), 84/145 (57.9%) after `playground/` below; recall 13/81 on target (13/31, 42%, within model).**
 
 The 17 noise warnings are the familiar kinds, not something new: code moved into a helper or within
 the file (5), equivalent rewrites and renames (`find` → `some`, `[].every()`, a lexer API rename;
@@ -330,6 +330,22 @@ becomes load-bearing. The warning rate is 9x over the ≤ 1 / 10 target, which n
 redeem, so the 240 new warnings weren't labelled and the other five repos weren't re-run. Not kept.
 A narrower signal would be needed: for example `fix:` plus a linked issue labelled as a bug
 (`--github` already does that part).
+
+### `playground/` counts as test code (2026-12-14)
+
+Three of Vite's noise warnings came from `playground/`, the folder of small apps its e2e tests run
+against. They're test fixtures, so `playground/*` and `*/playground/*` now join the test-path
+patterns (skipped unless `check-tests` is on). Only Vite and React touch such paths in the replayed
+window; the other four repos can't change.
+
+| | Before | After |
+|---|---|---|
+| Vite precision | 14/31 (45%) | **14/28 (50%)**, 0.56 warnings / 10 commits |
+| React precision | 9/22 | 9/22 (unchanged) |
+| Vite recall | 3/23 culprits warned | 3/23 (unchanged) |
+| **Six repos** | 84/148 (56.8%) | **84/145 (57.9%)** |
+
+No useful warning lost.
 
 ## Recall: real regressions (measured 2026-11-25)
 
