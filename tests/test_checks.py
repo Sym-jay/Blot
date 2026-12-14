@@ -361,3 +361,11 @@ def test_removed_fix_warns_when_a_join_turns_the_fix_into_a_comment(make_repo, n
     stage(repo, {name: "run:\n" + joined + "  done\n"})
     (finding,) = run_check(RemovedFix(), repo)
     assert (finding.path, finding.evidence[0][:7]) == (name, sha(repo)[:7])
+
+
+def test_playground_fixtures_count_as_tests():
+    from blot.checks.base import is_skipped
+    from blot.config import Config
+    assert is_skipped("playground/css/vite.config.js", Config())
+    assert is_skipped("packages/vite/playground/hmr/index.html", Config())
+    assert not is_skipped("packages/vite/src/node/server/index.ts", Config())

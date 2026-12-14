@@ -76,8 +76,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   at severity 1); none came from tracing or the matcher. 46 misses are outside the model (new code,
   feature lines, build/deps). Re-run with `bench/regressions.py run` after any classify/check change.
   Judging rule: a revert is a bug only if a message/PR/changelog/ticket says what broke.
-- Precision (2026-12-09, six repos): 84/148 useful (56.8%); the five tuned repos 70/117 (59.8%), Vite
-  14/31 (45%, untuned). Django 1.43 / 10 commits (over the ≤ 1 target), others ≤ 0.62. Recall 13/81 on
+- Precision (2026-12-14, six repos): 84/145 useful (57.9%); the five tuned repos 70/117 (59.8%), Vite
+  14/28 (50%; `playground/` skipped as tests since 2026-12-14). Django 1.43 / 10 commits (over ≤ 1), Vite 0.56. Recall 13/81 on
   target (13/31 within model). Vite clone: `wl\rp\vite` at e6dcf986d (conventional commits).
 - All 3 Vite in-model misses are `fix: <description>` commits with no defect word (sev 1).
 - Tried and dropped (2026-12-10): conventional `fix:` as a sev-2 marker. Vite warnings 31 → 270
