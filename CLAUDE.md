@@ -83,6 +83,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - Tried and dropped (2026-12-10): conventional `fix:` as a sev-2 marker. Vite warnings 31 → 270
   (0.62 → 5.43 / 10 commits), recall 1 → 4 of 10. Nearly every Vite commit is `fix:`/`feat:`, so the
   type doesn't discriminate. Don't retry without a narrower signal (e.g. a bug-labelled issue).
+- Tried and dropped (2026-12-21): skipping one-name swaps as renames. Repeated swap: matches 8 useful
+  warnings. Definition renamed too: safe, but only 2 noise fewer (84/143) for ~50 lines of code.
 - #58 (Sandro850): the refactor hop follows Black's trailing commas via a verified AST fallback
   (`RefactorOrigins.find_comma`); simpler index-only versions misattributed identical calls.
 - #61 (2026-12-04): `parse_unified_diff` follows `@@` hunk counts, so `-- `/`++ ` source rows aren't
