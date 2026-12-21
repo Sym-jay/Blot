@@ -347,6 +347,29 @@ window; the other four repos can't change.
 
 No useful warning lost.
 
+### Tried and dropped: treating renames as kept lines (2026-12-21)
+
+Renames and equivalent rewrites are the largest group of noise, so two rules were tried. Both skip a
+removed line that comes back in the same file with exactly one name swapped for another.
+
+| Extra condition | Labelled warnings it matched | Result |
+|---|---|---|
+| The same swap on at least two lines | 10 noise, **8 useful** | rejected |
+| The name's definition is renamed in the same file | 3 noise, 0 useful | 2 noise warnings gone: 84/145 (57.9%) → 84/143 (58.7%) |
+
+Repeating a swap doesn't make it a rename. `MutableMapping` → `Mapping` (requests), `GeometryField` →
+`BaseSpatialField` (Django) and `url` → `urlPath` (Vite) all repeat, and all are real changes to a fix.
+Whether the old name disappears from the file doesn't separate them either.
+
+The second rule loses no labelled useful warning and recall on target stays 13/81, but it was still
+dropped. It takes about 50 lines of code to remove 2 warnings, both in Django, and it was narrowed
+after looking at the labels, so even that gain may not carry over. It also silenced a warning on each
+of two Django commits that did cause regressions (`1a8fd5cf75`, `b1ffa9a9d7`); neither warning pointed
+at the bug. The third match still warns, at another line of the same fix.
+
+Measured by running the check with the rule on and off on every labelled or recall commit it matches;
+it can only silence warnings, so no other commit can change.
+
 ## Recall: real regressions (measured 2026-11-25)
 
 Precision asks "when Blot warns, is it worth reading?". Recall asks the other half: **of the commits
