@@ -17,13 +17,14 @@ import subprocess
 
 from blot.checks.base import Check, Finding, describe_trail, is_skipped
 from blot.diff import (
+    FileChange,
     KeptLines,
     is_meaningful_line,
     normalize_line,
     python_docstring_lines,
 )
 from blot.git import run_git
-from blot.trace import RefactorOrigins, trace_lines
+from blot.trace import RefactorOrigins, blame, parallel, trace_lines
 
 
 class RemovedFix(Check):
@@ -34,6 +35,7 @@ class RemovedFix(Check):
         origins = RefactorOrigins(store.repo)
         docstrings: dict[tuple[str, str], set[int] | None] = {}
         findings: list[Finding] = []
+        todo: list[tuple[FileChange, dict[int, str]]] = []
         # a line that reappears anywhere in the change was moved, not removed
         moved = {normalize_line(text) for c in changes for _, text in c.added}
         for change in changes:
@@ -47,10 +49,13 @@ class RemovedFix(Check):
                 n: t for n, t in change.removed
                 if is_meaningful_line(normalize_line(t)) and normalize_line(t) not in moved and not kept.keeps(t)
             }
-            if not texts:
-                continue
+            if texts:
+                todo.append((change, texts))
 
-            trail = trace_lines(store, store.rev, change.old_path, texts, origins)
+        # each file's first blame is the slow part of a big commit: run them side by side
+        firsts = parallel(lambda item: blame(store.repo, store.rev, item[0].old_path, list(item[1])), todo)
+        for (change, texts), first in zip(todo, firsts):
+            trail = trace_lines(store, store.rev, change.old_path, texts, origins, first=first)
             candidates = []
             for n in sorted(trail):
                 row = store.get_commit(trail[n].sha)

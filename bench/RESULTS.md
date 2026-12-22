@@ -370,6 +370,28 @@ at the bug. The third match still warns, at another line of the same fix.
 Measured by running the check with the rule on and off on every labelled or recall commit it matches;
 it can only silence warnings, so no other commit can change.
 
+## Speed: blaming files in parallel (2026-12-22)
+
+`blot check` should take about 500 ms. On big commits in big repos it took several seconds. Most of
+that was `git blame -C`, run once per changed file, one file after another (about 0.3 s each on
+React). `removed-fix` now runs each file's first blame side by side, up to 8 at a time, as the
+refactor-hop blames already did. Database lookups stay on one thread.
+
+Timed on the 20 slowest commits of the Vite and React replays, `removed-fix` only, old and new
+alternating on each commit:
+
+| | Serial (before) | Parallel (after) | Slowest commit |
+|---|---|---|---|
+| Vite, 20 commits | 25.8 s | **14.2 s** (1.8x) | 3.0 s → 1.4 s |
+| React, 20 commits | 36.2 s | **15.9 s** (2.3x) | 10.2 s → 3.1 s |
+
+Every warning is the same on all 40 commits, and the 33 cases still pass. What's left is the blame
+itself: a React commit touching 37 files still makes 31 blames, about 2 s even 8 at a time.
+
+The replays looked slower than this because `bench --replay` checks each `readded-bug` match with
+`git merge-base --is-ancestor`, to hide fixes newer than the replayed commit. A real `blot check`
+never makes that call.
+
 ## Recall: real regressions (measured 2026-11-25)
 
 Precision asks "when Blot warns, is it worth reading?". Recall asks the other half: **of the commits
