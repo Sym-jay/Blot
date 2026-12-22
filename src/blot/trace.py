@@ -150,7 +150,7 @@ class RefactorOrigins:
     def prefetch(self, shas: list[str]) -> None:
         """Read several refactors' diffs at once (each git call costs ~40 ms on Windows)."""
         todo = [sha for sha in dict.fromkeys(shas) if sha not in self.cache]
-        for sha, (origins, rows) in zip(todo, _parallel(self._load, todo)):
+        for sha, (origins, rows) in zip(todo, parallel(self._load, todo)):
             self.cache[sha], self.rows[sha] = origins, rows
 
     def find(self, sha: str, path: str, line: int, text: str) -> tuple[str, int] | None:
@@ -332,7 +332,8 @@ class Trail:
     via: list[str] = field(default_factory=list)  # refactor commits traced past, newest first
 
 
-def _parallel(fn, items: list) -> list:
+def parallel(fn, items: list) -> list:
+    """[fn(item) for item in items], on up to 8 threads. `fn` must not touch the Store (sqlite)."""
     if len(items) < 2:
         return [fn(item) for item in items]
     with ThreadPoolExecutor(max_workers=min(8, len(items))) as pool:
@@ -340,7 +341,8 @@ def _parallel(fn, items: list) -> list:
 
 
 def trace_lines(store: Store, rev: str, path: str, texts: dict[int, str],
-                origins: RefactorOrigins | None = None, whole_file: bool = False) -> dict[int, Trail]:
+                origins: RefactorOrigins | None = None, whole_file: bool = False,
+                first: dict[int, tuple[str, str, int]] | None = None) -> dict[int, Trail]:
     """{line number at `rev`: Trail} for the given lines of `path` (text keyed by line number).
 
     `whole_file` is for `blot map`, which asks about every line: blames cover spans rather than
@@ -349,10 +351,14 @@ def trace_lines(store: Store, rev: str, path: str, texts: dict[int, str],
     (as `blot why` does) stops at the split. Without `-C` both stop at the split, which the refactor
     hop below then traces past, so `map` and `why` tell the same story. On Flask's 24 source files
     the lines marked are the same either way.
+
+    `first` is `blame(repo, rev, path, list(texts))` when the caller already ran it, e.g. for
+    several files at once.
     """
     repo = store.repo
     origins = origins or RefactorOrigins(repo)
-    first = blame(repo, rev, path, list(texts), copies=not whole_file, span=whole_file)
+    if first is None:
+        first = blame(repo, rev, path, list(texts), copies=not whole_file, span=whole_file)
     trail = {n: Trail(sha, p, o) for n, (sha, p, o) in first.items() if n in texts}
     historical_text: dict[int, str] = {}
     for _ in range(MAX_HOPS):
@@ -374,7 +380,7 @@ def trace_lines(store: Store, rev: str, path: str, texts: dict[int, str],
         if not pending:
             break
         keys = list(pending)
-        blamed = _parallel(lambda key: blame(repo, key[0], key[1], [o for _, o, _ in pending[key]], span=whole_file), keys)
+        blamed = parallel(lambda key: blame(repo, key[0], key[1], [o for _, o, _ in pending[key]], span=whole_file), keys)
         for key, earlier in zip(keys, blamed):
             for n, o, old_text in pending[key]:
                 if o in earlier:

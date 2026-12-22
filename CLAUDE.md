@@ -36,6 +36,9 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   cleanup on 2026-11-16) and `...\wl\b33\` (case runs; `wl\bench\` was emptied too, so b33 was cloned from
   `rp\` with `origin` set to GitHub). Temp can be cleared: re-clone if `.git` is empty.
 - `blot check` must stay under ~500 ms and never fail a commit because of Blot's own errors.
+  `removed-fix` blames changed files in parallel (`trace.parallel`, up to 8 threads; 2026-12-22).
+  Big React/Vite commits still take 1–3 s, all in `git blame -C`. Threads must not touch the Store
+  (sqlite). In replays, `merge-base --is-ancestor` (`_ReplayStore`) dominates; real checks never pay it.
 
 ## Release (each release so far followed this)
 1. Branch, bump `version` in `pyproject.toml` and `src/blot/__init__.py`, PR, wait for CI (6 jobs + "blot").
@@ -117,5 +120,5 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - Labels match on commit/check/path/cited commit, not line: when a rule moves a warning to another line,
   re-check its label (#40 found two that way).
 - Contributors: Sandro850 (#30, #38, #40, #45, #58, #61, #62). Open issues: #2–#4, #6 (bench cases),
-  #33 (guard reports), #48–#51, #63 (speed after #62).
+  #33 (guard reports), #48–#51.
 - Launch: dev.to post published 2026-10-24; the CVE sentence there should mention the withdrawn advisory.
