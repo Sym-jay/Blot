@@ -369,3 +369,14 @@ def test_playground_fixtures_count_as_tests():
     assert is_skipped("playground/css/vite.config.js", Config())
     assert is_skipped("packages/vite/playground/hmr/index.html", Config())
     assert not is_skipped("packages/vite/src/node/server/index.ts", Config())
+
+
+def test_removed_fix_quiet_for_a_reflow_but_not_an_edit_inside_it(make_repo):
+    fix = "def check(name):\n    if (name and name[0] != '<' and\n            name[-1] != '>'):\n        return name\n"
+    repo = make_repo([("Add it", {"app.py": "def check(name):\n    return name\n"}),
+                      ("Fix crash on empty names (fixes #12)", {"app.py": fix})])
+    joined = 'def check(name):\n    if name and name[0] != "<" and name[-1] != ">":\n        return name\n'
+    stage(repo, {"app.py": joined})
+    assert run_check(RemovedFix(), repo) == []
+    stage(repo, {"app.py": joined.replace("name and ", "")})
+    assert len(run_check(RemovedFix(), repo)) == 1

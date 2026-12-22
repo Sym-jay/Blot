@@ -6,6 +6,7 @@ import ast
 import hashlib
 import re
 from bisect import bisect_left
+from collections import Counter
 from dataclasses import dataclass, field
 
 from blot.git import read_git_diff, run_git
@@ -415,6 +416,67 @@ def python_docstring_lines(source: str) -> set[int] | None:
         end = first.value.end_lineno or first.value.lineno
         lines.update(range(first.value.lineno, end + 1))
     return lines
+
+
+def _first_line(node: ast.stmt) -> int:
+    return min([node.lineno, *(d.lineno for d in getattr(node, "decorator_list", ()))])
+
+
+def _statements(source: str, touched: set[int]) -> list[tuple[str, range]] | None:
+    """(what it means, its lines) for each statement on a `touched` line, or None if parsing fails.
+
+    `ast.dump` leaves out layout, quotes, redundant parentheses and where a string is split. An `if`,
+    `def` or other compound statement is only its header: the statements in its body count on their own.
+    """
+    rows = source.split("\n")
+    try:
+        tree = ast.parse(source)
+        found = []
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.stmt):
+                continue
+            if isinstance(node, ast.Match):
+                stop = node.cases[0].pattern.lineno
+            elif body := getattr(node, "body", None):
+                stop = _first_line(body[0])
+            else:
+                stop = node.end_lineno + 1
+            lines = range(_first_line(node), max(stop, node.lineno + 1))
+            if touched.isdisjoint(lines):
+                continue
+            header = {name: value for name, value in ast.iter_fields(node)
+                      if name not in ("body", "orelse", "finalbody", "handlers", "cases")}
+            # `elif` parses as an `if` inside the `else`, but swapping them changes what runs
+            word = "elif " if rows[node.lineno - 1].lstrip().startswith("elif") else ""
+            found.append((word + ast.dump(type(node)(**header)), lines))
+    except (SyntaxError, ValueError, RecursionError, IndexError):
+        return None
+    return found
+
+
+def python_reformatted_lines(source: str, change: FileChange) -> set[int]:
+    """Old line numbers of Python statements that `change` only reformatted.
+
+    `source` is the file before the change. A changed statement counts when one that parses to the
+    same thing is among the added lines, so any edit that alters what the code does is left out.
+    """
+    removed, added = {n for n, _ in change.removed}, dict(change.added)
+    kept = iter([line for n, line in enumerate(source.split("\n"), 1) if n not in removed])
+    after: list[str] = []
+    while True:
+        line = added.get(len(after) + 1)
+        if line is None and (line := next(kept, None)) is None:
+            break
+        after.append(line)
+    old, new = _statements(source, removed), _statements("\n".join(after), set(added))
+    if not old or not new:
+        return set()
+    before, now = Counter(key for key, _ in old), Counter(key for key, _ in new)
+    # fewer copies than before: one was removed, and there is no telling which
+    lines = {True: set(), False: set()}
+    for key, span in old:
+        lines[now[key] >= before[key]].update(span)
+    return lines[True] - lines[False]  # `a(); b()`: both must survive
 
 
 def line_hash(normalized: str) -> str:
