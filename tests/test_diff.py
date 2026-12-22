@@ -1,4 +1,13 @@
-from blot.diff import Hunk, parse_unified_diff, python_docstring_lines, read_changes
+import pytest
+
+from blot.diff import (
+    FileChange,
+    Hunk,
+    parse_unified_diff,
+    python_docstring_lines,
+    python_reformatted_lines,
+    read_changes,
+)
 
 SAMPLE = """\
 diff --git a/app.py b/app.py
@@ -546,3 +555,42 @@ def test_hunk_metadata_records_parsed_offsets_and_declared_counts():
     assert first.hunks == [Hunk(0, 0, 2, 1), Hunk(2, 1, 3, 1)]
     assert (len(first.removed), len(first.added)) == (3, 1)
     assert second.hunks == [Hunk(0, 0, 0, 1)]
+
+
+def reformatted(before: str, after: str) -> bool:
+    """Does every line of `before` count as reformatted when `after` replaces it?"""
+    old, new = before.split("\n"), after.split("\n")
+    top = "start = 0\n"
+    change = FileChange("a.py", "a.py", [(n, t) for n, t in enumerate(old, 2)], [(n, t) for n, t in enumerate(new, 2)])
+    return python_reformatted_lines(f"{top}{before}\nend = 1\n", change) >= set(range(2, 2 + len(old)))
+
+
+@pytest.mark.parametrize("before, after", [
+    # requests' Black commit 2a6f290b: structures.py, adapters.py, utils.py
+    ("x = (\n    (low, val[1])\n    for (low, val)\n    in store.items()\n)", "x = ((low, val[1]) for (low, val) in store.items())"),
+    ("raise E('Check the URL. It is bad'\n        ' and has no host.')", 'raise E(\n    "Check the URL. It is bad "\n    "and has no host."\n)'),
+    ("if (name and name[0] != '<' and\n        name[-1] != '>'):\n    go(name)", 'if name and name[0] != "<" and name[-1] != ">":\n    go(name)'),
+    ("@deco('a')\ndef f(a,\n      b):\n    return a", '@deco("a")\ndef f(a, b):\n    return a'),
+])
+def test_python_reformatted_lines_accepts_reflows(before, after):
+    assert reformatted(before, after)
+    assert reformatted(after, before)
+
+
+@pytest.mark.parametrize("before, after", [
+    ("raise E('a bad'\n        ' host')", "raise E('a bad'\n        'host')"),  # the string lost a space
+    ("x = ('a'\n     'b')", "x = ('a',\n     'b')"),  # a tuple now
+    ("if (a and\n        b):\n    go()", "if a or b:\n    go()"),
+    ("x = (a + b) * c", "x = a + b * c"),
+    ("x = '%s.' % name", "x = f'{name}.'"),
+    ("if (a and\n        b):\n    go()", "go()"),  # the guard is gone
+    ("run(a,\n    b)\nrun(a,\n    b)", "run(a, b)"),  # one of two copies removed
+    ("x = (a or\n     b)", "x = (a or"),  # doesn't parse
+    ("if a:\n    go()\nelif b:\n    stop()", "if a:\n    go()\nif b:\n    stop()"),
+    ("lock(); run(a)", "lock(); run(b)"),
+    ("if a: run(a)", "if a: run(b)"),
+    ("match a:\n    case 1:\n        go()", "match a:\n    case 2:\n        go()"),
+    ("def f():\n    @old\n    def g(): pass", "def f():\n    @new\n    def g(): pass"),
+])
+def test_python_reformatted_lines_refuses_edits(before, after):
+    assert not reformatted(before, after)

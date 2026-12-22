@@ -80,7 +80,7 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   at severity 1); none came from tracing or the matcher. 46 misses are outside the model (new code,
   feature lines, build/deps). Re-run with `bench/regressions.py run` after any classify/check change.
   Judging rule: a revert is a bug only if a message/PR/changelog/ticket says what broke.
-- Precision (2026-12-14, six repos): 84/145 useful (57.9%); the five tuned repos 70/117 (59.8%), Vite
+- Precision (2026-12-22, six repos): 84/142 useful (59.2%); the five tuned repos 70/114 (61.4%), Vite
   14/28 (50%; `playground/` skipped as tests since 2026-12-14). Django 1.43 / 10 commits (over ≤ 1), Vite 0.56. Recall 13/81 on
   target (13/31 within model). Vite clone: `wl\rp\vite` at e6dcf986d (conventional commits).
 - All 3 Vite in-model misses are `fix: <description>` commits with no defect word (sev 1).
@@ -89,6 +89,11 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
   type doesn't discriminate. Don't retry without a narrower signal (e.g. a bug-labelled issue).
 - Tried and dropped (2026-12-21): skipping one-name swaps as renames. Repeated swap: matches 8 useful
   warnings. Definition renamed too: safe, but only 2 noise fewer (84/143) for ~50 lines of code.
+- Python statements that parse to the same AST before and after count as reformatted, not removed
+  (`python_reformatted_lines`, #48): 84/145 → 84/142, no useful warning lost. `elif` is kept apart from
+  `if`, which has the same AST. JavaScript reflows still rely on `KeptLines` alone.
+- Tried and dropped (2026-12-22): skipping raised dependency versions (`^6.14.2` → `^6.15.2`). One
+  warning fewer (Express `a08da78e6`) for ~55 lines of code.
 - #58 (Sandro850): the refactor hop follows Black's trailing commas via a verified AST fallback
   (`RefactorOrigins.find_comma`); simpler index-only versions misattributed identical calls.
 - #61 (2026-12-04): `parse_unified_diff` follows `@@` hunk counts, so `-- `/`++ ` source rows aren't
@@ -121,5 +126,5 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - Labels match on commit/check/path/cited commit, not line: when a rule moves a warning to another line,
   re-check its label (#40 found two that way).
 - Contributors: Sandro850 (#30, #38, #40, #45, #58, #61, #62). Open issues: #2–#4, #6 (bench cases),
-  #33 (guard reports), #48–#51.
+  #33 (guard reports), #49–#51.
 - Launch: dev.to post published 2026-10-24; the CVE sentence there should mention the withdrawn advisory.

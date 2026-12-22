@@ -295,7 +295,7 @@ regression pairs collected and judged the same way.
 | Precision | 14/31 (45%); 14/28 (50%) after `playground/` | 70/117 (60%) |
 | Recall on target | 1/10 real bugs (1/4 within model) | 12/71 (12/27) |
 
-**Six repos together: precision 84/148 (56.8%), 84/145 (57.9%) after `playground/` below; recall 13/81 on target (13/31, 42%, within model).**
+**Six repos together: precision 84/148 (56.8%), 84/145 (57.9%) after `playground/` and 84/142 (59.2%) after Python reflows below; recall 13/81 on target (13/31, 42%, within model).**
 
 The 17 noise warnings are the familiar kinds, not something new: code moved into a helper or within
 the file (5), equivalent rewrites and renames (`find` → `some`, `[].every()`, a lexer API rename;
@@ -369,6 +369,40 @@ at the bug. The third match still warns, at another line of the same fix.
 
 Measured by running the check with the rule on and off on every labelled or recall commit it matches;
 it can only silence warnings, so no other commit can change.
+
+### Tried and dropped: raised dependency versions (2026-12-22)
+
+Raising a dependency further than a fix did (`qs` `^6.14.2` → `^6.15.2`, Express `a08da78e6`) can't undo
+that fix. A rule for this has to leave out upper bounds, and fixes that lowered or pinned a version to
+avoid a bad release, which took about 55 lines. It removed that one warning: 84/145 → 84/144. In 337
+recent commits touching `package.json` or `pyproject.toml` across the six repos it changed nothing
+else, so it was dropped. The older labels of this kind no longer fire.
+
+### Python reflows count as kept (#48, 2026-12-22)
+
+`KeptLines` compares one removed line at a time, so it can't verify a statement joined onto one line or
+a string split somewhere else. For Python there is an exact test: if a statement parses to the same
+syntax tree before and after, only its layout changed. `removed-fix` now ignores those lines. Compound
+statements are compared by their header, and an `elif` never matches an `if`, which parses the same but
+runs differently.
+
+| | Before | After |
+|---|---|---|
+| requests | 2/10 (20%) | **2/7 (29%)** |
+| **Six repos** | 84/145 (57.9%) | **84/142 (59.2%)** |
+| Formatting commits outside the replays (8 warnings in 4 of them) | 8 | **1** |
+
+The three warnings gone are the ones #48 lists, all from requests' Black commit `2a6f290b`. No useful
+warning is lost and no warning on a known regression changes. The other three warnings on that commit
+stay: they rename a variable or switch to f-strings, which are edits.
+
+The formatting commits are a check on code the rule wasn't written for: Flask `025589ee` (4 → 0) and
+`524fd0bc` (pyupgrade, 1 → 1), Django `097e3a70c` (2 → 0) and `305757aec` (1 → 0). Three more had no
+warnings to begin with.
+
+Measured by running the check with the rule on and off on every replay commit with a warning in a Python
+file, and every Django, Flask and requests regression pair. The rule can only silence warnings, and only
+in Python files. It took about 40 ms per commit on Django.
 
 ## Speed: blaming files in parallel (2026-12-22)
 

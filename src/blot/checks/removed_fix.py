@@ -22,6 +22,7 @@ from blot.diff import (
     is_meaningful_line,
     normalize_line,
     python_docstring_lines,
+    python_reformatted_lines,
 )
 from blot.git import run_git
 from blot.trace import RefactorOrigins, blame, parallel, trace_lines
@@ -33,7 +34,7 @@ class RemovedFix(Check):
 
     def run(self, changes, store, config) -> list[Finding]:
         origins = RefactorOrigins(store.repo)
-        docstrings: dict[tuple[str, str], set[int] | None] = {}
+        ignored: dict[tuple[str, str], set[int]] = {}  # docstrings and statements only reformatted
         findings: list[Finding] = []
         todo: list[tuple[FileChange, dict[int, str]]] = []
         # a line that reappears anywhere in the change was moved, not removed
@@ -64,22 +65,22 @@ class RemovedFix(Check):
             if not candidates:
                 continue
 
-            docstring_lines: set[int] | None = None
+            ignored_lines: set[int] = set()
             if change.old_path.endswith(".py"):
                 key = (store.rev, change.old_path)
-                if key not in docstrings:
+                if key not in ignored:
                     try:
                         source = run_git(store.repo, "show", f"{store.rev}:{change.old_path}")
                     except subprocess.CalledProcessError:
-                        docstrings[key] = None
+                        ignored[key] = set()
                     else:
-                        docstrings[key] = python_docstring_lines(source)
-                docstring_lines = docstrings[key]
+                        ignored[key] = (python_docstring_lines(source) or set()) | python_reformatted_lines(source, change)
+                ignored_lines = ignored[key]
 
             reported: set[str] = set()
             for n, traced, row in candidates:
                 sha, via = traced.sha, traced.via
-                if (docstring_lines is not None and n in docstring_lines) or sha in reported:
+                if n in ignored_lines or sha in reported:
                     continue
                 reported.add(sha)  # one finding per fix per file, at its first line
                 evidence = describe_trail(row, via, store)
