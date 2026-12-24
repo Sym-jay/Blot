@@ -110,7 +110,7 @@ competitors tested (code-archaeologist, lore, Entire), none guards an edit befor
 - `blot map FILE [--rev R] [--format json] [--full] [--min-severity N]`: every line whose explaining commit
   (traced past refactors, as `why` does) is a fix at or above `min_severity`, grouped into ranges per fix.
   It considers the lines `removed-fix` guards (no blank, generic, prose or docstring lines). One blame
-  of the whole file plus refactor hops: ~1.5 s on Flask's 1,625-line `app.py`.
+  of the whole file plus refactor hops: ~1.2 s on Flask's 1,625-line `app.py`.
 - `blot mcp`: a stdio MCP server, stdlib only. Tools `explain_lines(path, start, end?, rev?)` (= `why`) and
   `load_bearing_lines(path, rev?, min_severity?)` (= `map`) return one paragraph per commit plus
   `structuredContent`. It speaks MCP 2026-07-28 (`server/discover`, per-request `_meta`) and the

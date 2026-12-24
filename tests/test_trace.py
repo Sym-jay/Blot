@@ -643,3 +643,18 @@ def test_a_split_winner_is_compared_on_the_same_footing(monkeypatch):
 """
     monkeypatch.setattr(trace_module, "read_git_diff", lambda *args: diff)
     assert RefactorOrigins(".").find("rev", "guide", 45, "shared_target_line()") == ("guide", 6)
+
+
+def test_prefetch_reads_many_commits_as_if_one_at_a_time(make_repo):
+    # a row that starts with a NUL must not be taken for the next commit's header
+    texts = [f"value_{i} = compute({i})\n\0{'a' * 40}\n" for i in range(12)]
+    repo = make_repo([(f"Rewrite {i}", {"app.py": text, ".gitattributes": "*.py diff\n"})
+                      for i, text in enumerate(texts)])
+    shas = [*run_git(str(repo), "rev-list", "HEAD").split(), "0" * 40]  # and one that doesn't exist
+    batched, single = RefactorOrigins(str(repo)), RefactorOrigins(str(repo))
+    batched.prefetch(shas)
+    for sha in shas:
+        single.prefetch([sha])
+    assert batched.cache == single.cache
+    assert batched.cache[shas[0]]["value_10 = compute(10)"] == [("app.py", 1)]
+    assert batched.cache["0" * 40] == {}
