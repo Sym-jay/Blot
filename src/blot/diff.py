@@ -18,7 +18,9 @@ _TRIVIAL = re.compile(r"^(?:[\s{}()\[\];,.:]*|(?:import|from|#include|using|pack
 
 def normalize_line(text: str) -> str:
     """Collapse whitespace and drop trailing comments so cosmetic edits still match."""
-    return " ".join(_TRAILING_COMMENT.sub("", text).split())
+    if "#" in text or "//" in text:  # most lines have neither, and mass reformats have 100k lines
+        text = _TRAILING_COMMENT.sub("", text)
+    return " ".join(text.split())
 
 
 def is_trivial_line(normalized: str) -> bool:
@@ -509,24 +511,24 @@ def parse_unified_diff(text: str) -> list[FileChange]:
     old_no = new_no = 0
     old_left = new_left = 0
     for line in text.split("\n"):
-        if line.startswith("diff --git "):
+        # Rows first, as nearly every line is one. Inside a hunk even "--- " and "+++ " are source rows.
+        if old_left and line.startswith("-"):
+            current.removed.append((old_no, line[1:]))
+            old_no += 1
+            old_left -= 1
+        elif new_left and line.startswith("+"):
+            current.added.append((new_no, line[1:]))
+            new_no += 1
+            new_left -= 1
+        elif line.startswith("diff --git "):
             current = None
             old_left = new_left = 0
         elif current is not None and (m := _HUNK.match(line)):
             old_no, new_no = int(m.group(1)), int(m.group(3))
             old_left, new_left = int(m.group(2) or 1), int(m.group(4) or 1)
             current.hunks.append(Hunk(len(current.removed), len(current.added), old_left, new_left))
-        elif current is not None and (old_left or new_left):
-            # Inside a hunk even "--- " and "+++ " are source rows.
-            if old_left and line.startswith("-"):
-                current.removed.append((old_no, line[1:]))
-                old_no += 1
-                old_left -= 1
-            elif new_left and line.startswith("+"):
-                current.added.append((new_no, line[1:]))
-                new_no += 1
-                new_left -= 1
-            elif old_left and new_left and line.startswith(" "):
+        elif old_left or new_left:
+            if old_left and new_left and line.startswith(" "):
                 old_no += 1
                 new_no += 1
                 old_left -= 1

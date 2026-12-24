@@ -56,11 +56,13 @@ def build_map(store: Store, path: str, rev: str = "HEAD", min_severity: int = 2)
     }
     trail = trace_lines(store, rev, path, texts, whole_file=True) if texts else {}
 
+    rows = {sha: store.get_commit(sha) for sha in {t.sha for t in trail.values()}}
+
     spans: list[Span] = []
     previous: int | None = None  # the last line considered: a span only grows across skipped lines
     for n in sorted(trail):
         t = trail[n]
-        row = store.get_commit(t.sha)
+        row = rows[t.sha]
         if row is not None and not row.is_refactor and row.severity >= min_severity:
             last = spans[-1] if spans else None
             if last is not None and last.sha == t.sha and last.end == previous:

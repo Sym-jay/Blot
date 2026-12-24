@@ -112,13 +112,24 @@ class RefactorOrigins:
         self.rows: dict[str, tuple[_HunkRows, _HunkRows, set[int]]] = {}
         self._comma_cache: OrderedDict[tuple[str, str], dict[int, tuple[int, str, str]]] = OrderedDict()
 
-    def _load(self, sha: str):
+    def _diffs(self, shas: list[str]) -> list[str]:
+        """Each commit's diff, from one `git show`."""
+        header = "" if len(shas) == 1 else "%x00%H"
+        try:
+            out = read_git_diff(self.repo, "show", f"--format={header}", "-U0", "--no-color", "--no-ext-diff", "-M", *shas)
+        except subprocess.CalledProcessError:
+            return [""] if len(shas) == 1 else [diff for sha in shas for diff in self._diffs([sha])]
+        if len(shas) == 1:
+            return [out]
+        # diff rows start with "+", "-" or a space, so a NUL at the start of a line is always a header
+        found = {part[:40]: part[41:] for part in re.split(r"^\0", out, flags=re.MULTILINE)[1:]}
+        return [found.get(sha, "") for sha in shas]
+
+    def _load(self, sha: str, diff: str | None = None):
         origins: dict[str, list[tuple[str, int]]] = {}
         removed_rows, added_rows = _HunkRows(), _HunkRows()
-        try:
-            diff = read_git_diff(self.repo, "show", "--format=", "-U0", "--no-color", "--no-ext-diff", "-M", sha)
-        except subprocess.CalledProcessError:
-            diff = ""
+        if diff is None:
+            (diff,) = self._diffs([sha])
         hunk = 0
         inserts: set[int] = set()
         for change in parse_unified_diff(diff):
@@ -148,10 +159,13 @@ class RefactorOrigins:
         return origins, (removed_rows, added_rows, inserts)
 
     def prefetch(self, shas: list[str]) -> None:
-        """Read several refactors' diffs at once (each git call costs ~40 ms on Windows)."""
+        """Read several refactors' diffs at once, in at most 8 git calls (each costs ~40 ms on Windows)."""
         todo = [sha for sha in dict.fromkeys(shas) if sha not in self.cache]
-        for sha, (origins, rows) in zip(todo, parallel(self._load, todo)):
-            self.cache[sha], self.rows[sha] = origins, rows
+        groups = [todo[i::8] for i in range(min(8, len(todo)))]
+        loaded = parallel(lambda group: [self._load(*item) for item in zip(group, self._diffs(group))], groups)
+        for group, results in zip(groups, loaded):
+            for sha, (origins, rows) in zip(group, results):
+                self.cache[sha], self.rows[sha] = origins, rows
 
     def find(self, sha: str, path: str, line: int, text: str) -> tuple[str, int] | None:
         """The row this refactor replaced with `text`, which it added at `path`:`line`.
@@ -362,7 +376,9 @@ def trace_lines(store: Store, rev: str, path: str, texts: dict[int, str],
     trail = {n: Trail(sha, p, o) for n, (sha, p, o) in first.items() if n in texts}
     historical_text: dict[int, str] = {}
     for _ in range(MAX_HOPS):
-        refactored = [n for n, t in trail.items() if (row := store.get_commit(t.sha)) is not None and row.is_refactor]
+        refactors = {sha for sha in {t.sha for t in trail.values()}
+                     if (row := store.get_commit(sha)) is not None and row.is_refactor}
+        refactored = [n for n, t in trail.items() if t.sha in refactors]
         origins.prefetch([trail[n].sha for n in refactored])
         pending: dict[tuple[str, str], list[tuple[int, int, str | None]]] = {}
         for n in refactored:

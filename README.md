@@ -104,7 +104,7 @@ src/flask/app.py: 3 load-bearing lines in 2 ranges, from 2 fixes
 the lines `blot check` would warn about if you changed them. Consecutive lines from one fix are grouped.
 `--full` prints the whole file with the fix commit in the gutter, `--format json` gives the ranges and
 commits as JSON, `--rev` maps an older version, and `--min-severity 1` also counts routine fixes.
-On Flask's 1,625-line `app.py` it takes about 1.5 s.
+On Flask's 1,625-line `app.py` it takes about 1.2 s.
 
 ## Give agents the history before they edit (MCP)
 

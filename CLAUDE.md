@@ -72,7 +72,8 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - Live-tested in Claude Code: the guard (2026-11-06: the agent cited fix 8efea0c it was undoing) and MCP
   (2026-11-14: an agent called `load_bearing_lines` on its own and answered correctly).
   Throwaway test folder: `Documents\flask-guard-test` (guard hook + `.mcp.json`).
-- `blot map` takes ~1.5 s on Flask app.py. `trace_lines(whole_file=True)` drops `-C` from the first blame so
+- `blot map` takes ~1.2 s on Flask app.py (#49, 2026-12-24); what's left is one 0.4 s `blame -C` hop. Dropping
+  `-C` there changes a Django map, so don't. `trace_lines(whole_file=True)` drops `-C` from the first blame so
   map and why agree; checks still use the old path.
 - Recall (2026-11-25, first measurement, 0.7.1 checks): 137 culprit/fix pairs (newest 40 per repo for
   Django/React), 71 real bugs; 11 warned on target = **15% raw, 11/25 (44%) within Blot's model**.
@@ -127,5 +128,5 @@ python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 - Labels match on commit/check/path/cited commit, not line: when a rule moves a warning to another line,
   re-check its label (#40 found two that way).
 - Contributors: Sandro850 (#30, #38, #40, #45, #58, #61, #62). Open issues: #2–#4, #6 (bench cases),
-  #33 (guard reports), #49–#51.
+  #33 (guard reports), #50, #51.
 - Launch: dev.to post published 2026-10-24; the CVE sentence there should mention the withdrawn advisory.

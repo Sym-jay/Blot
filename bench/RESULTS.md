@@ -426,6 +426,29 @@ The replays looked slower than this because `bench --replay` checks each `readde
 `git merge-base --is-ancestor`, to hide fixes newer than the replayed commit. A real `blot check`
 never makes that call.
 
+## Speed: `blot map` (#49, 2026-12-24)
+
+Three costs that didn't need paying, none of which changes a result:
+
+- One database lookup per line of the file (1,968 on Flask's `app.py`), now one per commit.
+- One `git show` per refactor (17 on `app.py`), now at most 8 calls per hop, several commits each.
+- Slow handling of huge diffs: Django's Black commit (15 MB) took 0.45 s to load, now 0.32 s.
+
+Whole command, median of 7 runs, old and new alternating:
+
+| File | Before | After |
+|---|---|---|
+| Flask `src/flask/app.py` | 1.42 s | **1.24 s** (-13%) |
+| Django `django/db/models/sql/query.py` | 2.74 s | **2.35 s** (-14%) |
+| Django `django/db/models/query.py` | 2.55 s | **2.21 s** (-13%) |
+| requests `src/requests/models.py` | 0.67 s | **0.56 s** (-16%) |
+
+The maps are identical on all 23 files in Flask's `src/flask/`, the 16 biggest in Django and 8 in React.
+So are the loaded diffs of 1,389 refactor commits across the six repos.
+
+The rest is git itself. On `app.py` the biggest piece is one 0.4 s blame past the file split. Leaving out
+`-C` there would be the obvious cut, but it changes the map of Django's `related_descriptors.py`.
+
 ## Recall: real regressions (measured 2026-11-25)
 
 Precision asks "when Blot warns, is it worth reading?". Recall asks the other half: **of the commits
